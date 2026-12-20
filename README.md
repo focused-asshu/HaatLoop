@@ -2,7 +2,7 @@
 
 Fresh finds. Fairer prices. Less waste.
 
-An unvalidated idea for a hyperlocal produce-rescue marketplace in Odisha, India, being developed for Innov-a-thon 2026, NIT Rourkela. Phase 1A adds an original brand, homepage, accessible navigation and a visibly labeled interactive demo. Supporting pages and real marketplace behavior remain deferred. No research or commercial outcomes are claimed.
+HaatLoop explores two ways to get suitable unsold produce from neighbourhood markets in India. Buyers could reserve for stall pickup or choose home delivery where available. The preview compares illustrative times and fees without taking orders or addresses. Phase 1B includes the homepage, buyer and vendor journeys at `/how-it-works`, a static listing example at `/for-vendors`, and an interactive demo at `/marketplace`. Demand and the business model still need validation.
 
 ## Run locally
 
@@ -48,4 +48,4 @@ npm run test:e2e
 - [Verified project status](docs/PROJECT_STATUS.md)
 - [Empty research templates](docs/RESEARCH.md)
 
-Only the explicitly labeled demo fixtures may contain invented produce examples. Never fabricate customer evidence, impact figures or working marketplace behavior. Phase 1B is not started or approved.
+Only labeled demo fixtures contain invented produce examples. Search, filters, sorting and detail views run locally. There is no account creation, live inventory, reservation or payment processing. See [visual QA](scripts/README.md) for reproducible screenshots and measurements.

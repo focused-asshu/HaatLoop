@@ -21,17 +21,15 @@ export function Value() {
             <h3>Your produce. Your price.</h3>
             <p>
               An additional channel for late-day stock, with vendor-set prices
-              and local pickup. A way to test whether incremental sales are
-              possible.
+              and a choice of stall pickup or home delivery.
             </p>
           </div>
           <div>
             <span className="eyebrow">For the people around the corner</span>
-            <h3>Know before you go.</h3>
+            <h3>Choose what works for you.</h3>
             <p>
-              See the condition, pickup time and asking price before making the
-              trip. Whether the journey is worthwhile is something we still need
-              to learn.
+              Compare the cost of a trip to the stall with the delivery fee and
+              estimated arrival time.
             </p>
           </div>
         </div>
@@ -78,8 +76,8 @@ export function Safety() {
           <div>
             <h3>Show its honest side.</h3>
             <p>
-              Clear condition notes and pickup instructions, so buyers can make
-              an informed choice.
+              Clear condition notes and pickup or delivery instructions, so
+              buyers can make an informed choice.
             </p>
           </div>
         </li>

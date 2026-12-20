@@ -1,5 +1,17 @@
 # Decisions
 
+## ADR 013 — Stall pickup and home delivery
+
+Include both methods in the product vision and public demo. This revises ADR 008’s pickup-only expiry assumption. Each method has its own cutoff and draws from the same inventory. The preview never collects an address or dispatches an order. Delivery operations, fees and payment terms require validation before implementation.
+
+## ADR 012 — Security maintenance
+
+Next 16.4.2 stopped the production build after a security check. Use 16.4.6 within the same minor line and update compatible transitive dependencies through npm. This resolves the current production and development audit findings without a forced downgrade or new direct libraries. The earlier audit entries document historical runs.
+
+## ADR 011 — Public preview
+
+Phase 1B extends the Phase 1A scope in ADR 007. Share one typed sample source and filter function between the homepage and marketplace. Keep the vendor example read-only. Native dialog behavior provides modal focus containment and Escape handling without another dependency. Browser tests cover actual modality and the component test models the missing jsdom methods on its own dialog instance.
+
 ## ADR 001 — stack (2026-10-22)
 
 Accepted: current stable Next.js App Router, React, TypeScript, and Tailwind CSS with `src/` and `@/*`. Alternative: a client-only React app or an older framework major. The selected stack supports future server-side boundaries and metadata, at the cost of framework conventions. Strict TypeScript and unchecked-index protection are mandatory. ESLint runs separately because Next 16 builds do not perform linting.

@@ -18,6 +18,12 @@ export function filterListings(
       (a, b) =>
         a.pickupEnd.localeCompare(b.pickupEnd) || a.id.localeCompare(b.id),
     );
+  if (sort === "delivery")
+    return matches.sort(
+      (a, b) =>
+        a.deliveryStart.localeCompare(b.deliveryStart) ||
+        a.id.localeCompare(b.id),
+    );
   if (sort === "price-asc" || sort === "price-desc") {
     const direction = sort === "price-asc" ? 1 : -1;
     return matches.sort(

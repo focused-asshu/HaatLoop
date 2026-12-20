@@ -16,6 +16,13 @@ describe("demo discovery", () => {
       filterListings(demoListings, "nothing matches", "All produce", "pickup"),
     ).toEqual([]);
   });
+  it("sorts filtered results by earliest delivery start", () => {
+    const result = filterListings(demoListings, "", "Vegetables", "delivery");
+    expect(result.length).toBeGreaterThan(1);
+    expect(result.every((item) => item.category === "Vegetables")).toBe(true);
+    const times = result.map((item) => item.deliveryStart);
+    expect(times).toEqual(times.toSorted());
+  });
   it("sorts by sample pickup end without mutating fixtures", () => {
     const original = demoListings.map((x) => x.id);
     const result = filterListings(demoListings, "", "All produce", "pickup");
@@ -37,6 +44,9 @@ describe("demo discovery", () => {
       expect(item.pricePaise).toBeGreaterThan(0);
       expect(Number.isSafeInteger(item.pricePaise)).toBe(true);
       expect(item.pickupEnd > item.pickupStart).toBe(true);
+      expect(item.deliveryEnd > item.deliveryStart).toBe(true);
+      expect(Number.isSafeInteger(item.deliveryFeePaise)).toBe(true);
+      expect(item.deliveryFeePaise).toBeGreaterThanOrEqual(0);
     }
   });
   it("limits primary navigation to the four public routes", () => {

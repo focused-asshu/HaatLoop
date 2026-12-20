@@ -1,0 +1,62 @@
+[
+  {
+    "route": "home",
+    "width": 1366,
+    "externalGzipBytes": 142415,
+    "smallTargets": [],
+    "axe": []
+  },
+  {
+    "route": "how-it-works",
+    "width": 1366,
+    "externalGzipBytes": 139182,
+    "smallTargets": [],
+    "axe": []
+  },
+  {
+    "route": "for-vendors",
+    "width": 1366,
+    "externalGzipBytes": 139182,
+    "smallTargets": [],
+    "axe": []
+  },
+  {
+    "route": "marketplace",
+    "width": 1366,
+    "externalGzipBytes": 141706,
+    "smallTargets": [],
+    "axe": [],
+    "dialogAxe": [],
+    "deliveryAxe": []
+  },
+  {
+    "route": "home",
+    "width": 390,
+    "externalGzipBytes": 142415,
+    "smallTargets": [],
+    "axe": []
+  },
+  {
+    "route": "how-it-works",
+    "width": 390,
+    "externalGzipBytes": 139182,
+    "smallTargets": [],
+    "axe": []
+  },
+  {
+    "route": "for-vendors",
+    "width": 390,
+    "externalGzipBytes": 139182,
+    "smallTargets": [],
+    "axe": []
+  },
+  {
+    "route": "marketplace",
+    "width": 390,
+    "externalGzipBytes": 141706,
+    "smallTargets": [],
+    "axe": [],
+    "dialogAxe": [],
+    "deliveryAxe": []
+  }
+]

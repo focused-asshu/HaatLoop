@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Produce } from "@/components/brand/produce";
 import { formatINR } from "@/lib/currency";
 import type { DemoListing } from "./types";
@@ -63,23 +63,10 @@ export function ListingDialog({
                     {listing.quantity} {listing.unit}
                   </dd>
                 </div>
-                <div>
-                  <dt>Sample pickup window</dt>
-                  <dd>
-                    {listing.pickupStart}–{listing.pickupEnd}
-                  </dd>
-                </div>
               </dl>
             </div>
           </div>
-          <div className="detail-pickup">
-            <h3>What pickup would look like</h3>
-            <p>
-              In the intended service, you would review the details, reserve an
-              available quantity, visit the vendor during the pickup window,
-              then pay them directly and collect. There is no delivery.
-            </p>
-          </div>
+          <MethodPreview key={listing.id} listing={listing} />
           <p id="detail-notice" className="demo-notice">
             This is demo content, not live stock. No real vendor or pickup
             address is provided. Nothing can be reserved or paid for here.
@@ -87,5 +74,48 @@ export function ListingDialog({
         </>
       )}
     </dialog>
+  );
+}
+
+function MethodPreview({ listing }: { listing: DemoListing }) {
+  const [method, setMethod] = useState<"pickup" | "delivery">("pickup");
+  return (
+    <fieldset className="method-preview">
+      <legend>Compare demo options</legend>
+      <div className="method-options">
+        {(["pickup", "delivery"] as const).map((option) => (
+          <label key={option}>
+            <input
+              type="radio"
+              name="demo-method"
+              checked={method === option}
+              onChange={() => setMethod(option)}
+            />
+            {option === "pickup" ? "Stall pickup" : "Home delivery"}
+          </label>
+        ))}
+      </div>
+      <p aria-live="polite">
+        {method === "pickup" ? (
+          <>
+            Reserve for pickup between{" "}
+            <strong>
+              {listing.pickupStart}–{listing.pickupEnd}
+            </strong>{" "}
+            and pay the vendor directly at the stall.
+          </>
+        ) : (
+          <>
+            Estimated arrival{" "}
+            <strong>
+              {listing.deliveryStart}–{listing.deliveryEnd}
+            </strong>
+            . Sample delivery fee{" "}
+            <strong>{formatINR(listing.deliveryFeePaise)}</strong> per order.
+            Coverage would depend on your area.
+          </>
+        )}
+      </p>
+    </fieldset>
   );
 }

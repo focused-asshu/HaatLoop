@@ -22,7 +22,11 @@ it("moves focus into the menu, closes on Escape/navigation and returns focus", a
   expect(trigger).toHaveFocus();
   expect(trigger).toHaveAttribute("aria-expanded", "false");
   await user.click(trigger);
-  await user.click(screen.getByRole("link", { name: /marketplace/i }));
+  const destination = screen.getByRole("link", { name: /marketplace/i });
+  expect(destination).toHaveAttribute("href", "/marketplace");
+  // jsdom cannot load another document. Playwright follows the real link.
+  destination.addEventListener("click", (event) => event.preventDefault());
+  await user.click(destination);
   expect(trigger).toHaveFocus();
   expect(trigger).toHaveAttribute("aria-expanded", "false");
 });

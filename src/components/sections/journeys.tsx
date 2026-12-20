@@ -5,29 +5,29 @@ const journeys = {
   buyer: [
     {
       title: "Find a local offer.",
-      text: "See the produce, condition, asking price and pickup window before travelling.",
+      text: "Check the condition, asking price and available pickup or delivery times.",
     },
     {
       title: "Reserve your quantity.",
-      text: "The proposed service would hold your quantity for a limited pickup window.",
+      text: "Choose how much you need. The vendor would set that amount aside.",
     },
     {
-      title: "Pick up. Pay directly.",
-      text: "Collect from the vendor and pay them directly at pickup. No delivery fleet.",
+      title: "Choose how to get it.",
+      text: "Pick up at the stall and pay the vendor directly, or choose home delivery where available.",
     },
   ],
   vendor: [
     {
       title: "List suitable produce.",
-      text: "Describe its condition, set your asking price and choose a pickup window.",
+      text: "Describe its condition, set your price and specify pickup and delivery options.",
     },
     {
       title: "Receive a local reservation.",
       text: "The proposed service would show the quantity held for a nearby buyer.",
     },
     {
-      title: "Hand over at pickup.",
-      text: "Meet the buyer at your stall and receive payment directly from them.",
+      title: "Prepare the order.",
+      text: "Set aside the reserved amount for stall pickup or pack it for home delivery.",
     },
   ],
 };

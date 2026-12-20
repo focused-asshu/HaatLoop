@@ -7,7 +7,7 @@ export function Hero() {
       <div className="hero-copy">
         <p className="eyebrow">
           <span>
-            <span className="status-dot" /> Built for local markets in Odisha
+            <span className="status-dot" /> Built for local markets in India
           </span>
           <span>· Early concept</span>
         </p>
@@ -19,8 +19,8 @@ export function Hero() {
           </span>
         </h1>
         <p className="hero-description">
-          An idea to connect neighbourhood vendors with nearby buyers for
-          suitable unsold produce and a simple local pickup.
+          Find good unsold produce from nearby vendors. Reserve it for pickup at
+          the stall or choose home delivery.
         </p>
         <div className="actions">
           <Link prefetch={false} className="button" href="/how-it-works">

@@ -37,6 +37,7 @@
 }
 .desktop-nav a,
 .site-footer nav a {
+  min-width: 44px;
   min-height: 44px;
   display: inline-flex;
   align-items: center;

@@ -1,5 +1,7 @@
 # Optional local visual QA
 
+For Phase 1B, run `node scripts/public-pages.mjs` against the local production server on port 3100. It saves compressed screenshots under docs/screenshots/1b-*, checks control sizes and axe findings, and measures the gzip size of each route’s external scripts in fresh browser contexts. Results go to docs/public-pages.json. Earlier scripts below cover the original homepage.
+
 This folder contains developer utilities, not application code. It is not required to build, start, deploy or run the repository's CI. Keep it to reproduce the visual and performance evidence; no new package dependencies are needed.
 
 With the repository's supported Node runtime, first run `npm run build` and then `npm run start -- --hostname 127.0.0.1 --port 3100` in a separate terminal. Run these utilities sequentially:

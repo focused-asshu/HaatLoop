@@ -1,10 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 import { MarketplacePreview } from "@/features/marketplace-preview/preview";
 import { SiteHeader } from "@/components/layout/site-header";
-
-afterEach(() => vi.restoreAllMocks());
 
 it("marks the current route in the header", () => {
   render(<SiteHeader currentPath="/for-vendors" />);
@@ -35,19 +33,16 @@ it("clears only search, then resets category and price sorting together", async 
 
 it("opens demo details with initial focus and restores the trigger on native close", async () => {
   // jsdom does not implement the modal top layer. Browser tests exercise real Escape/inertness.
-  vi.spyOn(HTMLDialogElement.prototype, "showModal").mockImplementation(
-    function (this: HTMLDialogElement) {
-      this.open = true;
-    },
-  );
-  vi.spyOn(HTMLDialogElement.prototype, "close").mockImplementation(function (
-    this: HTMLDialogElement,
-  ) {
-    this.open = false;
-    fireEvent(this, new Event("close"));
-  });
   const user = userEvent.setup();
-  render(<MarketplacePreview standalone />);
+  const { container } = render(<MarketplacePreview standalone />);
+  const dialog = container.querySelector("dialog")!;
+  dialog.showModal = () => {
+    dialog.open = true;
+  };
+  dialog.close = () => {
+    dialog.open = false;
+    fireEvent(dialog, new Event("close"));
+  };
   const trigger = screen.getByRole("button", {
     name: "View Tomatoes demo details",
   });
@@ -56,7 +51,11 @@ it("opens demo details with initial focus and restores the trigger on native clo
     "Nothing can be reserved or paid for here",
   );
   expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
+  await user.click(screen.getByRole("radio", { name: "Home delivery" }));
+  expect(dialog).toHaveTextContent("Sample delivery fee");
   await user.click(screen.getByRole("button", { name: "Close" }));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   expect(trigger).toHaveFocus();
+  await user.click(trigger);
+  expect(screen.getByRole("radio", { name: "Stall pickup" })).toBeChecked();
 });

@@ -22,7 +22,7 @@ export function Story() {
         </div>
         <div
           className="gap-diagram"
-          aria-label="The idea: connect late-day vendor stock with nearby buyers within a short pickup window"
+          aria-label="The idea: connect late-day vendor stock with nearby buyers through stall pickup or home delivery"
         >
           <span>
             At the stall
@@ -46,7 +46,7 @@ export function Story() {
                 strokeWidth="2"
               />
             </svg>
-            One short pickup window
+            Pickup or home delivery
           </span>
           <span>
             Just around the corner

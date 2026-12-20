@@ -35,7 +35,7 @@ export function SiteFooter({ currentPath = "/" }: { currentPath?: string }) {
         <div className="footer-bottom">
           <p>© {new Date().getFullYear()} HaatLoop</p>
           <p>
-            An early-stage idea for Odisha. Still learning, not taking orders.
+            An early-stage idea for India. Still learning, not taking orders.
           </p>
         </div>
       </div>

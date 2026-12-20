@@ -20,6 +20,14 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: site.title, template: "%s | HaatLoop" },
   description: site.description,
+  openGraph: {
+    title: site.title,
+    description: site.description,
+    url: "/",
+    siteName: "HaatLoop",
+    type: "website",
+    locale: "en_IN",
+  },
   alternates: { canonical: "/" },
 };
 

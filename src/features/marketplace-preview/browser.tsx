@@ -31,7 +31,9 @@ export function PreviewBrowser({
   return (
     <section
       id="preview"
-      className={`preview-section${standalone ? "marketplace-browser" : ""}`}
+      className={
+        standalone ? "preview-section marketplace-browser" : "preview-section"
+      }
       aria-labelledby={standalone ? "marketplace-heading" : "preview-heading"}
     >
       <div className="container">
@@ -47,8 +49,8 @@ export function PreviewBrowser({
             </div>
             <p className="preview-disclaimer">
               <span className="badge">Preview with demo data — not live</span>
-              All produce, prices, quantities, distances and times below are
-              invented examples. Nothing here can be reserved or bought.
+              All produce, prices, fees, distances and times below are invented
+              examples. Nothing here can be reserved or bought.
             </p>
           </div>
         )}
@@ -74,7 +76,7 @@ export function PreviewBrowser({
                     search.current?.focus();
                   }}
                 >
-                  Clear<span className="sr-only"> search</span>
+                  Clear <span className="sr-only">search</span>
                 </button>
               </span>
             </div>
@@ -84,7 +86,7 @@ export function PreviewBrowser({
                 value={sort}
                 onChange={(event) =>
                   setSort(
-                    ["pickup", "price-asc", "price-desc"].includes(
+                    ["pickup", "delivery", "price-asc", "price-desc"].includes(
                       event.target.value,
                     )
                       ? (event.target.value as PreviewSort)
@@ -94,6 +96,7 @@ export function PreviewBrowser({
               >
                 <option value="featured">Featured examples</option>
                 <option value="pickup">Pickup ending soonest</option>
+                <option value="delivery">Earliest home delivery</option>
                 <option value="price-asc">Price: low to high</option>
                 <option value="price-desc">Price: high to low</option>
               </select>
@@ -113,10 +116,7 @@ export function PreviewBrowser({
             ))}
           </fieldset>
           <div className="filter-help">
-            <p>
-              Illustrative prices per stated unit, not market rates. Kg and
-              bunch prices are not directly comparable.
-            </p>
+            <p>Prices are per kg or bunch. Delivery fees are separate.</p>
             <button
               type="button"
               className="text-link reset-link"
@@ -151,7 +151,7 @@ export function PreviewBrowser({
                   <p className="listing-vendor">
                     {item.vendor} <span>Illustrative</span>
                   </p>
-                  <h3>{item.name}</h3>
+                  {standalone ? <h2>{item.name}</h2> : <h3>{item.name}</h3>}
                   <p className="condition">{item.condition}</p>
                   <div className="listing-price">
                     <strong>
@@ -168,10 +168,20 @@ export function PreviewBrowser({
                       </dd>
                     </div>
                     <div>
-                      <dt>Demo pickup</dt>
+                      <dt>Stall pickup</dt>
                       <dd>
                         {item.pickupStart}–{item.pickupEnd}
                       </dd>
+                    </div>
+                    <div>
+                      <dt>Home delivery</dt>
+                      <dd>
+                        {item.deliveryStart}–{item.deliveryEnd}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Demo delivery fee</dt>
+                      <dd>{formatINR(item.deliveryFeePaise)}</dd>
                     </div>
                   </dl>
                   {standalone && (

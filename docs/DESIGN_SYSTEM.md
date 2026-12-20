@@ -1,4 +1,10 @@
-# Design system — Phase 1A
+# Design system — Phase 1B
+
+Each ticket separates the stall pickup window from estimated home delivery and the sample fee. Listing details use a labelled native radio group for the two methods. The selected label uses market green, with a separate keyboard focus outline. The controls stack at narrow widths and reset on close.
+
+SiteShell shares navigation with a visible current-page underline and aria-current. Route links use right arrows. The vendor example uses a downward anchor. These conventions supersede the earlier homepage-only arrow guidance below.
+
+The workflow page pairs ordered timelines with a green reservation diagram. The vendor page uses an illustrated read-only phone and a split layout. The marketplace puts search first in keyboard and visual order, then category controls and ticket listings. The native modal focuses Close, makes the background inert and returns focus to the details button. Narrow layouts stack and allow the dialog to scroll.
 
 ## Direction and construction
 

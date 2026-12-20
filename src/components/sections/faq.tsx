@@ -1,7 +1,7 @@
 export const faqs = [
   [
     "What is HaatLoop?",
-    "HaatLoop is an early-stage idea for connecting small vegetable vendors with nearby buyers of suitable unsold produce in Odisha. The product hypothesis is unvalidated.",
+    "HaatLoop is an early-stage idea for connecting small vegetable vendors with nearby buyers of suitable unsold produce in India. Buyers could reserve for pickup or choose home delivery.",
   ],
   [
     "Is it available for real orders?",
@@ -17,11 +17,11 @@ export const faqs = [
   ],
   [
     "How would payment work?",
-    "Payment would happen directly between buyer and vendor at pickup. HaatLoop does not process payments on this website.",
+    "For pickup, you would pay the vendor directly. Delivery payment arrangements are still being explored. HaatLoop does not process payments on this website.",
   ],
   [
     "Would there be delivery?",
-    "No delivery service is planned for the initial concept. The idea is local pickup from the vendor.",
+    "Yes. Home delivery is planned alongside stall pickup. You would see whether your area is covered, the estimated delivery window and any fee before reserving. Neither option is live yet.",
   ],
   [
     "How would quality be handled?",

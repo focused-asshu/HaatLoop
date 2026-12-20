@@ -7,7 +7,7 @@ import { pageMetadata } from "@/config/page-metadata";
 
 export const metadata = pageMetadata(
   "For vendors",
-  "A practical look at HaatLoop’s proposed produce listings, vendor-set prices and local pickup. Vendor onboarding and live reservations are not available.",
+  "A practical look at HaatLoop’s proposed produce listings, vendor-set prices, stall pickup and home delivery. Vendor onboarding and live reservations are not available.",
   "/for-vendors",
 );
 
@@ -27,7 +27,7 @@ export default function ForVendors() {
           </h1>
           <p className="lead">
             We’re exploring a simple way to offer suitable unsold produce to
-            nearby buyers before your pickup window ends.
+            nearby buyers for stall pickup or home delivery.
           </p>
           <p className="concept-note">
             An early idea to test together. No guaranteed sales or earnings.
@@ -61,8 +61,15 @@ export default function ForVendors() {
                     `${formatINR(example.pricePaise)} / ${example.unit}`,
                   ],
                   ["Condition", example.condition],
-                  ["Pickup start", example.pickupStart],
-                  ["Pickup end", example.pickupEnd],
+                  [
+                    "Stall pickup",
+                    example.pickupStart + "–" + example.pickupEnd,
+                  ],
+                  [
+                    "Home delivery",
+                    example.deliveryStart + "–" + example.deliveryEnd,
+                  ],
+                  ["Delivery fee", formatINR(example.deliveryFeePaise)],
                 ].map(([label, value]) => (
                   <div key={label}>
                     <dt>{label}</dt>
@@ -108,18 +115,18 @@ export default function ForVendors() {
             </div>
             <div>
               <span aria-hidden="true">02</span>
-              <h3>You set the window.</h3>
+              <h3>Set the times.</h3>
               <p>
-                Short-window listings could help nearby buyers plan a pickup
-                before your stated time ends.
+                Set a stall pickup window and indicate when you could prepare
+                produce for delivery.
               </p>
             </div>
             <div>
               <span aria-hidden="true">03</span>
               <h3>You hand it over.</h3>
               <p>
-                Direct collection at your stall, with payment to you. No
-                platform-operated delivery fleet in the initial model.
+                Meet buyers at your stall for pickup or pack their produce for
+                home delivery.
               </p>
             </div>
           </div>
@@ -148,24 +155,24 @@ export default function ForVendors() {
           <li>
             <h3>View the reservation.</h3>
             <p>
-              See the quantity held for a buyer and their pickup window. Held
-              stock would be separate from available stock.
+              See the quantity, time and whether the buyer chose pickup or
+              delivery. Both options draw from the same stock.
             </p>
           </li>
           <li>
             <h3>Keep quantities clear.</h3>
             <p>
-              Available would mean total minus held minus sold. A cancellation,
-              expiry or no-show releases the hold, without extending the pickup
-              window.
+              Set aside each reservation once. A cancellation before dispatch
+              can release a hold. Produce already on its way stays off the
+              shelf.
             </p>
           </li>
           <li>
-            <h3>Confirm the pickup.</h3>
+            <h3>Confirm receipt.</h3>
             <p>
-              When the buyer collects and pays you directly, mark the handover
-              completed. Quantity moves from held to sold once; an external
-              payment is not independently verified.
+              Record pickup when the buyer collects. For delivery, wait for
+              confirmation that the buyer received the produce. Sending it out
+              is only the first step.
             </p>
           </li>
         </ol>
@@ -186,9 +193,9 @@ export default function ForVendors() {
               on budget Android phones and slow connections.
             </p>
             <p>
-              Those needs still need testing with vendors. Odia and voice
-              support are possible future enhancements, not implemented
-              features.
+              Those needs still need testing with vendors. Regional languages
+              and voice support are possible future enhancements, not
+              implemented features.
             </p>
           </div>
         </div>

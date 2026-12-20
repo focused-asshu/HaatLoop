@@ -5,7 +5,7 @@ import { pageMetadata } from "@/config/page-metadata";
 
 export const metadata = pageMetadata(
   "How it works",
-  "Explore HaatLoop’s intended buyer and vendor journeys, local pickup and direct payment. An early concept, not a live reservation service.",
+  "Explore HaatLoop’s intended buyer and vendor journeys, stall pickup and home delivery. An early concept, not a live reservation service.",
   "/how-it-works",
 );
 
@@ -16,16 +16,19 @@ const buyer = [
   ],
   [
     "Take a closer look.",
-    "Review the condition, asking price, quantity and pickup window before deciding.",
+    "Review the condition, asking price, quantity, timing and any delivery fee before deciding.",
   ],
   [
     "Choose a quantity.",
     "In the intended service, a reservation would temporarily hold an available quantity for you.",
   ],
-  ["Make the short trip.", "Visit the vendor within the stated pickup window."],
   [
-    "Pay directly. Take it home.",
-    "Pay the vendor directly and collect the produce. The platform would record the handover, not verify an external payment.",
+    "Choose pickup or home delivery.",
+    "Reserve for collection at the stall or check delivery coverage, timing and cost for your area.",
+  ],
+  [
+    "Receive your produce.",
+    "Pay the vendor directly at pickup or receive your delivery at the agreed address. Check the produce when it arrives.",
   ],
 ];
 const vendor = [
@@ -39,15 +42,15 @@ const vendor = [
   ],
   [
     "Set the details.",
-    "Choose quantity, unit and asking price. Describe the condition and set a pickup start and end.",
+    "Choose quantity, unit and asking price. Describe the condition and show pickup times and any delivery options.",
   ],
   [
     "Receive a reservation.",
-    "See the quantity held for a buyer and what remains available.",
+    "See the reserved quantity, pickup or delivery details and remaining stock.",
   ],
   [
     "Confirm the handover.",
-    "After collection and direct payment, mark the handover complete. A completed record would not independently verify payment.",
+    "Record collection at the stall or confirm receipt at the delivery address. Both count against the same stock.",
   ],
 ];
 
@@ -63,8 +66,8 @@ export default function HowItWorks() {
         </h1>
         <div className="opening-bottom">
           <p className="lead">
-            A local loop for suitable unsold produce. A clear price, a little
-            planning, and a pickup at the stall.
+            Reserve unsold produce from a nearby vendor. Choose pickup at the
+            stall or home delivery where available.
           </p>
           <p className="concept-note">
             Early-stage concept. These are intended workflows, not a service
@@ -82,7 +85,7 @@ export default function HowItWorks() {
       <section className="section container" aria-labelledby="journeys-title">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">01 / Two sides. One pickup.</p>
+            <p className="eyebrow">01 / Buyers and vendors</p>
             <h2 id="journeys-title">
               A simple plan,
               <br />
@@ -154,21 +157,21 @@ export default function HowItWorks() {
               <div>
                 <h3>Cancelled · Expired · No-show</h3>
                 <p>
-                  The hold is released and that quantity returns to calculated
-                  availability.
+                  Before dispatch, a cancelled or expired hold or a missed
+                  pickup releases the reserved quantity.
                 </p>
               </div>
             </div>
           </div>
           <div className="lifecycle-notes">
             <p>
-              These outcomes are final:{" "}
-              <code>reserved → completed | cancelled | expired | no_show</code>.
+              A reservation closes once. Produce in transit stays held until
+              receipt is confirmed or a failed delivery is reviewed.
             </p>
             <p>
               “Sold out” means available = 0. It can include held stock, not
-              just collected produce. Releasing a hold does not reopen a
-              withdrawn listing or extend its pickup window.
+              just completed orders. Releasing a hold does not reopen a
+              withdrawn listing or extend its deadline.
             </p>
           </div>
         </div>
@@ -178,26 +181,33 @@ export default function HowItWorks() {
         aria-labelledby="pickup-title"
       >
         <div>
-          <p className="eyebrow">03 / Meet at the market</p>
+          <p className="eyebrow">03 / Two ways to get it</p>
           <h2 id="pickup-title">
-            Local pickup.
+            Stall pickup.
             <br />
-            Direct payment.
+            Home delivery.
           </h2>
         </div>
         <div className="plain-notes">
           <div>
             <h3>Collect from the vendor.</h3>
             <p>
-              The intended model is pickup at the vendor’s location during the
-              agreed window. There is no delivery fleet.
+              Reserve a quantity and visit the stall during the pickup window.
+              Check the produce and pay the vendor directly.
             </p>
           </div>
           <div>
-            <h3>Pay the person behind the stall.</h3>
+            <h3>Have it delivered.</h3>
             <p>
-              Payment would happen directly between buyer and vendor. HaatLoop
-              does not process payments in this preview.
+              Check coverage, the estimated arrival window and any fee before
+              reserving. Delivery areas and fees are still undecided.
+            </p>
+          </div>
+          <div>
+            <h3>What about payment?</h3>
+            <p>
+              Delivery payment terms are still open. This preview takes no
+              payments and asks for no address.
             </p>
           </div>
         </div>
@@ -221,7 +231,9 @@ export default function HowItWorks() {
           <ul className="principle-list">
             <li>Only suitable, edible produce.</li>
             <li>Honest descriptions of its condition.</li>
-            <li>Clear quantities, prices and pickup windows.</li>
+            <li>
+              Clear quantities, prices, pickup windows and delivery terms.
+            </li>
             <li>Vendor accountability for what they offer.</li>
             <li>A future way to report and review concerns.</li>
           </ul>

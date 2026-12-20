@@ -47,7 +47,6 @@ test("all public routes: metadata, navigation, responsiveness and accessibility"
     ).toEqual([]);
   }
   expect(titles.size).toBe(4);
-  expect(errors).toEqual([]);
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     for (const route of navigation) {
@@ -65,19 +64,32 @@ test("all public routes: metadata, navigation, responsiveness and accessibility"
         ).toHaveAttribute("aria-expanded", "false");
     }
   }
+  expect(errors).toEqual([]);
 });
 
 test("marketplace controls, native dialog, inert background and focus return", async ({
   page,
 }) => {
   await page.goto("/marketplace");
+  await expect(page.locator("article .demo-badge")).toHaveCount(8);
+  await expect(
+    page.getByRole("button", { name: /^(reserve|buy|pay)\b/i }),
+  ).toHaveCount(0);
   const search = page.getByRole("searchbox");
   await page.getByRole("combobox").selectOption("price-asc");
-  await expect(page.locator("article h3").first()).toHaveText("Leafy greens");
+  await expect(page.locator("article").getByRole("heading").first()).toHaveText(
+    "Leafy greens",
+  );
   await page.getByRole("combobox").selectOption("price-desc");
-  await expect(page.locator("article h3").first()).toHaveText("Lemons");
+  await expect(page.locator("article").getByRole("heading").first()).toHaveText(
+    "Lemons",
+  );
+  await page.getByRole("combobox").selectOption("delivery");
+  await expect(page.locator("article").first()).toContainText("16:45–17:45");
   await page.getByRole("combobox").selectOption("pickup");
-  await expect(page.locator("article h3").first()).toHaveText("Spinach");
+  await expect(page.locator("article").getByRole("heading").first()).toHaveText(
+    "Spinach",
+  );
   await page.getByRole("button", { name: "Fruit", exact: true }).click();
   await search.fill("[.*<script>");
   await expect(page.getByRole("status")).toContainText("0 demo listings");
@@ -94,8 +106,24 @@ test("marketplace controls, native dialog, inert background and focus return", a
   await trigger.click();
   const dialog = page.getByRole("dialog", { name: "Tomatoes" });
   await expect(dialog).toBeVisible();
+  expect(
+    await dialog.evaluate(
+      (element) => element.scrollWidth <= element.clientWidth,
+    ),
+  ).toBe(true);
   await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
   await expect(dialog).toContainText("No real vendor or pickup address");
+  const pickup = dialog.getByRole("radio", { name: "Stall pickup" });
+  const delivery = dialog.getByRole("radio", { name: "Home delivery" });
+  await expect(pickup).toBeChecked();
+  await expect(dialog).toContainText("17:00–18:30");
+  await pickup.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(delivery).toBeChecked();
+  await expect(dialog).toContainText("18:00–19:00");
+  await expect(dialog).toContainText("₹15.00");
+  await expect(dialog.getByRole("textbox")).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Close" }).focus();
   expect(
     await page.locator("dialog").evaluate((d) => d.matches(":modal")),
   ).toBe(true);

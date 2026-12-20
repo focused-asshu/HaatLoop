@@ -1,4 +1,55 @@
-# Project status — Phase 1A repair
+# Project status — Pickup and home delivery preview
+
+The public concept now covers India. All eight examples include stall pickup and home delivery. Visitors can compare sample times and fees and sort by estimated delivery start. No address collection, payment, reservation or dispatch is enabled. The [roadmap](ROADMAP.md) sets out validation and proposed implementation for both methods.
+
+Local verification passed with Node 24.22.1. The aggregate check included type checking, lint, formatting, 20 unit tests and a production build. All 14 browser tests passed, including keyboard switching and delivery sorting. The [review report](public-pages.json) shows zero axe findings on the four public pages and both dialog states at 390 and 1366 pixels. See the [pickup](screenshots/1b-dialog-390.jpg) and [delivery](screenshots/1b-delivery-390.jpg) examples. Initial external scripts measured 142,415 gzip bytes on home and 141,706 on marketplace, still above the 120 kB target. The Lighthouse results below predate this update. This pass has not been deployed.
+
+## Previous Phase 1B.2 verification before delivery changes
+
+The four public pages are ready for founder review locally. The marketplace uses eight labelled demo listings. It accepts no orders, reservations, payments or vendor submissions.
+
+This pass is uncommitted. The last observed Vercel production deployment was ready at `a16ce4f`. Its [hosted CI run](https://github.com/focused-asshu/HaatLoop/actions/runs/39770213289) failed during `npm run check` and skipped browser tests. Hosted checks have yet to run on these edits.
+
+## Changes since 1B.1
+
+- Restored missing marketplace styles by separating two joined class names. Reduced the space above results and arranged mobile filters in two columns.
+- Fixed the accessible name of Clear search, corrected listing heading levels and enlarged short navigation links to at least 44 pixels wide.
+- Kept the vendor example caption within its background. Simplified the explanation of held and available quantities and corrected homepage sharing metadata.
+- Fixed dialog testing in jsdom and added browser coverage for native keyboard behaviour, demo labels, missing purchase controls and layout issues.
+- Updated Next.js from 16.4.2 to 16.4.6 and refreshed compatible locked dependencies. No new direct dependencies.
+
+## Local verification
+
+Ran with Node 24.22.1 and npm 11.19.1. Use Node 24 for the test environment. The initial Node 20 runtime could not load jsdom.
+
+| Command                                                            | Result                                            |
+| ------------------------------------------------------------------ | ------------------------------------------------- |
+| `npm ci --prefer-offline --fetch-retries=1` and `npm ls --depth=0` | PASS                                              |
+| `npm run check`                                                    | PASS                                              |
+| `npm run typecheck`, `npm run lint`, `npm run format:check`        | PASS                                              |
+| `npm run test`                                                     | PASS · 19 tests                                   |
+| `npm run build`                                                    | PASS · all four public pages generated statically |
+| `npm run test:e2e`                                                 | PASS · 14 Chromium tests                          |
+| `npm audit` and `npm audit --omit=dev`                             | PASS · zero reported vulnerabilities              |
+| `node scripts/public-pages.mjs`                                    | PASS · local production server                    |
+
+Overflow checks covered all four routes at 320, 360, 390, 430, 768, 1024, 1280, 1440 and 1920 pixels. At 390 × 844 and 1366 × 768, axe reported zero violations on all four pages and the open listing dialog. No measured visible controls on the default pages were smaller than 44 × 44 pixels. Automated checks cannot establish full accessibility.
+
+The optional [review script](../scripts/public-pages.mjs) produces [measurements](public-pages.json) and 20 [screenshots](screenshots/) prefixed with `1b-`. These cover the homepage, three supporting pages, filtered results and both options in listing details at both sizes.
+
+## Performance and open work
+
+The build does not print First Load JS. Summing individually gzipped initial external scripts gave 142,213 bytes for home, 139,182 each for How it works and For vendors, and 141,501 for Marketplace. These estimates exceed the 120 kB target. Home increased by 133 bytes over the archived measurement. These are local estimates, separate from actual network transfer.
+
+One [simulated mobile Lighthouse run](marketplace-lighthouse.json) on the local marketplace scored 90 performance, 100 accessibility, 100 best practices and 100 SEO. Largest contentful paint was 2.80 s, total blocking time 286 ms and layout shift 0. Production field performance remains unknown.
+
+Review the demo with the founder and validate pickup, delivery and quantity assumptions with vendors before Phase 2. Future work includes authenticated server data behind the demo listing boundary, dated pickup and delivery windows, authorised atomic holds, release and reporting.
+
+---
+
+## Archived Phase 1A repair report
+
+The following notes describe the earlier homepage-only release.
 
 Verified locally on 2026-10-22 (Asia/Calcutta), starting from clean main at 31d3c31077b7284c8330594eb9486ebd76a1243f. This is a targeted Phase 1A design repair. Phase 1B has not started. Changes are local and uncommitted; no deployment was performed.
 
