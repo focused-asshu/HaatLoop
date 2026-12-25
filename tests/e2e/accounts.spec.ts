@@ -144,4 +144,29 @@ test("buyer account, private application and sign out", async ({
       : "Resubmissions are closed",
   );
   await check("reviewed");
+  if (!approve) {
+    await page.goto("/vendor");
+    await expect(button("Add item")).toHaveCount(0);
+    return;
+  }
+  await main.getByText("Manage inventory").click();
+  await button("Add item").click();
+  const modal = page.getByRole("dialog");
+  await modal.locator("[name=name]").fill("Tomatoes");
+  await modal.locator("[name=quantity]").fill("12");
+  await modal.locator("[name=price]").fill("42.50");
+  await modal.getByText("Save item").click();
+  const item = main.getByRole("article").filter({ hasText: "Tomatoes" });
+  await expect(item).toBeVisible();
+  await page.reload();
+  await check("inventory");
+  await page.setViewportSize({ width: 360, height: 800 });
+  await item.getByText("Edit", { exact: true }).click();
+  await modal.locator("[name=active]").uncheck();
+  await modal.getByText("Save item").click();
+  await expect(item).toContainText("Paused");
+  await check("paused");
+  await item.getByText("Remove", { exact: true }).click();
+  await modal.getByText("Confirm removal").click();
+  await expect(item).toHaveCount(0);
 });

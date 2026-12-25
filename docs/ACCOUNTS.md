@@ -52,3 +52,9 @@ Use a dedicated test account at `/account/recover`. Check that the delivered ema
 With hosted staging configured, run `npm run test:hosted` to check that anonymous callers cannot read the application table or invoke reviewer reads. The check expects the default hosted Supabase domain and SQL permission errors. A missing endpoint or invalid key fails the check. It does not create accounts or submit decisions. Verify signed-in access separately.
 
 `npm run test:db` exercises in-memory SQLite and runs the migration in embedded PostgreSQL with simulated Supabase roles and identity claims. It does not contact a hosted project. `npm run test:e2e` uses a separate local database after a production build.
+
+## Private inventory
+
+After approval, open My account and follow the dashboard link to /vendor. Add stock by kilogram, piece or bunch. Prices are stored in paise. Pausing an item keeps its quantity. Removing an item requires confirmation. Reload before retrying a conflicting edit.
+
+Apply the vendor inventory migration after vendor review. The server and database check ownership and approval. Run `npm run test:db` for local checks and `npm run test:hosted` for anonymous access checks. Stock does not appear in the demo marketplace.

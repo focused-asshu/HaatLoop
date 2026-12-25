@@ -44,6 +44,11 @@ export default async function AccountPage({
       >
         <p className="eyebrow">Signed in as</p>
         <p className={styles.email}>{user.email}</p>
+        {application?.status === "approved" && (
+          <Link href="/vendor" className="button">
+            Manage inventory
+          </Link>
+        )}
         {reviewer && (
           <Link href="/admin" className="button">
             Review vendor applications

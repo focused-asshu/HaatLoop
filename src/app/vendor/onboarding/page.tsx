@@ -34,6 +34,11 @@ export default async function VendorOnboardingPage() {
             {applicationStatus[application.status]}
           </p>
           <h2>{application.stallName}</h2>
+          {application.status === "approved" && (
+            <Link className="button" href="/vendor">
+              Manage inventory
+            </Link>
+          )}
           <dl className={styles.summary}>
             <div>
               <dt>Market</dt>

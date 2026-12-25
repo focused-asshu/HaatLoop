@@ -1,8 +1,8 @@
 # Project status — Phase 2
 
-Local reviewers can list pending stalls and record one approval or rejection per application. Applicants can see the result after refreshing. The /admin dashboard supports filtering and confirmed decisions. Hosted email verification, appeals and listing permissions remain future work.
+Reviewers can filter applications and confirm decisions at /admin. Approved vendors can open /vendor from their account to manage private stock. Public listings and orders remain disabled. Custom SMTP and password recovery are deferred.
 
-[Accounts and vendor onboarding](ACCOUNTS.md) support local sign-up, sign-in, sign-out and private application status. Applicants can choose pickup, home delivery or both. Both migrations are applied to HaatLoop Supabase. Anonymous API denials and transactional role checks passed on the hosted project. Vercel Preview has the connection settings. Real email confirmation and reviewer enrolment are pending. Inventory is still illustrative.
+[Accounts and vendor onboarding](ACCOUNTS.md) support local and hosted accounts. Applicants can choose pickup, home delivery or both. All three migrations are applied to HaatLoop Supabase. A rolled-back hosted test verified stock creation, version updates and isolation from another account.
 
 ## Pickup and home delivery preview
 

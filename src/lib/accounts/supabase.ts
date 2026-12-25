@@ -31,7 +31,7 @@ function result(
   return session ? { session: tokens(session) } : { error: "confirmation" };
 }
 
-export function supabaseStore(): AccountStore {
+export function accountClient(session?: Session) {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key || !key.startsWith("sb_publishable_")) {
@@ -40,16 +40,17 @@ export function supabaseStore(): AccountStore {
 
   // Never share mutable auth state between requests. PostgREST uses the
   // caller's access token so grants and row policies apply to every query.
-  const client = (session?: Session) =>
-    createClient(url, key, {
-      auth: {
-        autoRefreshToken: false,
-        persistSession: false,
-        detectSessionInUrl: false,
-      },
-      accessToken: session ? async () => session.accessToken : undefined,
-    });
-
+  return createClient(url, key, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+      detectSessionInUrl: false,
+    },
+    accessToken: session ? async () => session.accessToken : undefined,
+  });
+}
+export function supabaseStore(): AccountStore {
+  const client = accountClient;
   return {
     async isReviewer(session) {
       const { data, error } = await client(session).rpc("is_reviewer");

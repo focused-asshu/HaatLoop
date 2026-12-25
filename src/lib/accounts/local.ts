@@ -28,7 +28,7 @@ function transaction<T>(db: DatabaseSync, run: () => T): T {
   }
 }
 
-function database() {
+export function database() {
   const path = process.env.HAATLOOP_DB_PATH || ".haatloop/local.sqlite";
   const existing = databases.get(path);
   if (existing) return existing;

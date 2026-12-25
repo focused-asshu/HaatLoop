@@ -23,6 +23,7 @@ const checks = [
     client.from("vendor_applications").select("owner_id").limit(0),
   ],
   ["reviewer membership", client.rpc("is_reviewer")],
+  ["vendor inventory", client.from("vendor_inventory").select("id").limit(0)],
   [
     "review queue",
     client.rpc("review_applications").select("owner_id").limit(0),
