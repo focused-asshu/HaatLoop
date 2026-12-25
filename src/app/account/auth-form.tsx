@@ -5,7 +5,13 @@ import Link from "next/link";
 import { signIn, signUp } from "@/lib/accounts/actions";
 import styles from "./account.module.css";
 
-export function AuthForm({ signup }: { signup: boolean }) {
+export function AuthForm({
+  signup,
+  recovery,
+}: {
+  signup: boolean;
+  recovery: boolean;
+}) {
   const [state, action, pending] = useActionState(signup ? signUp : signIn, {
     message: "",
   });
@@ -65,6 +71,11 @@ export function AuthForm({ signup }: { signup: boolean }) {
           {pending ? "Please wait…" : signup ? "Create account" : "Sign in"}
         </button>
       </form>
+      {!signup && recovery && (
+        <Link className="text-link" href="/account/recover">
+          Forgot password?
+        </Link>
+      )}
       <p className={styles.switcher}>
         {signup ? "Already registered?" : "New to HaatLoop?"}{" "}
         <Link

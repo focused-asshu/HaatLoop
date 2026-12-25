@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { signOut } from "@/lib/accounts/actions";
 import { accountState } from "@/lib/accounts/server";
+import { recoveryEnabled } from "@/lib/accounts/recovery-config";
 import { AccountShell, applicationStatus } from "./account-shell";
 import { AuthForm } from "./auth-form";
 import styles from "./account.module.css";
@@ -86,7 +87,11 @@ export default async function AccountPage({
           : "Sign in to your HaatLoop account to start or check a vendor application."
       }
     >
-      <AuthForm key={String(signup)} signup={signup} />
+      <AuthForm
+        key={String(signup)}
+        signup={signup}
+        recovery={recoveryEnabled()}
+      />
     </AccountShell>
   );
 }

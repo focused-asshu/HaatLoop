@@ -31,7 +31,21 @@ The HaatLoop project already has both migrations. Skip SQL installation on that 
 2. Configure server environment variables from .env.example. Use `HAATLOOP_AUTH=supabase`, an HTTPS `SUPABASE_URL` and the project's `SUPABASE_PUBLISHABLE_KEY` beginning with sb_publishable_. No service key is needed. Restart the app. Local records are separate.
 3. With test identities verify confirmation delivery, session refresh, logout, duplicate submission and cross-account isolation. A trusted database operator grants access by inserting a verified staff account UUID into private.reviewers(user_id). Remove the row to revoke. Review through /admin and verify private.vendor_review_log. Reload the applicant's page to see the decision. Approval grants no listing permissions yet.
 
-Before taking real submissions, verify the hosted flow, implement recovery and reviewer operations, and agree on privacy notice, contact, retention and deletion procedures.
+Before taking real submissions, verify the hosted flow, recovery and reviewer operations, and agree on privacy notice, contact, retention and deletion procedures.
+
+## Hosted password recovery
+
+Only enable recovery after configuring the [Supabase email templates](https://supabase.com/docs/guides/auth/auth-email-templates). In Authentication → Emails, edit **Reset Password**. Replace the default reset link with the one-time code `{{ .Token }}`. Leave the signup confirmation template unchanged. For example, use this body.
+
+```html
+<p>Enter this code on HaatLoop’s password reset page.</p>
+<p><strong>{{ .Token }}</strong></p>
+<p>Never share this code. If you did not request a reset, ignore this email.</p>
+```
+
+Set `HAATLOOP_RECOVERY=otp` alongside the Supabase settings, then restart or redeploy. SQLite accounts cannot request reset emails. To disable recovery, remove the flag and redeploy.
+
+Use a dedicated test account at `/account/recover`. Check that the delivered email shows a code, that an invalid code leaves the password unchanged and that a valid reset allows a new sign-in at `/account`. Confirm the old password and used code both fail. Keep codes and passwords out of logs and screenshots.
 
 ## Verification
 
