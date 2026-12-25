@@ -11,6 +11,13 @@ test("confirmation emails return to the public HaatLoop account page", async () 
   vi.stubEnv("SUPABASE_PUBLISHABLE_KEY", "sb_publishable_test");
   try {
     signUp.mockResolvedValue({ data: { session: null }, error: null });
+    signUp.mockResolvedValueOnce({
+      data: { session: null },
+      error: { status: 429, code: "over_email_send_rate_limit" },
+    });
+    expect(
+      await supabaseStore().signUp("buyer@example.invalid", "test-password"),
+    ).toEqual({ error: "email-limit" });
     await supabaseStore().signUp("buyer@example.invalid", "test-password");
     expect(signUp).toHaveBeenCalledWith(
       expect.objectContaining({

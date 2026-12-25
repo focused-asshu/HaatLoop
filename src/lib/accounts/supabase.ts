@@ -18,6 +18,8 @@ function result(
   error: AuthError | null,
 ): AuthResult {
   if (error) {
+    if (error.code === "over_email_send_rate_limit")
+      return { error: "email-limit" };
     if (error.status === 429) return { error: "rate" };
     if (!error.status || error.status >= 500)
       throw new Error("Auth service unavailable");

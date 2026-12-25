@@ -15,7 +15,8 @@ export type Application = ApplicationInput & {
 };
 export type ReviewItem = Application & { owner: string; submittedAt: string };
 export type AuthResult =
-  { session: Session } | { error: "credentials" | "rate" | "confirmation" };
+  | { session: Session }
+  | { error: "credentials" | "rate" | "email-limit" | "confirmation" };
 export interface AccountStore {
   isReviewer(session: Session): Promise<boolean>;
   reviews(session: Session): Promise<ReviewItem[]>;

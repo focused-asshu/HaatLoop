@@ -28,6 +28,11 @@ async function authenticate(method: "signIn" | "signUp", form: FormData) {
     if (!store) return unavailable;
     const result = await store[method](email.trim().toLowerCase(), password);
     if ("error" in result) {
+      if (result.error === "email-limit")
+        return {
+          message:
+            "We couldn’t send a confirmation email. Please try again in an hour, or sign in if you already verified your email.",
+        };
       if (result.error === "rate")
         return { message: "Too many attempts. Wait before trying again." };
       if (result.error === "confirmation")
