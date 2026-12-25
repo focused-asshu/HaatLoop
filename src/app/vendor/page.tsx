@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { SiteShell } from "@/components/layout/site-shell";
 import { inventoryState } from "@/lib/accounts/inventory";
 import { Inventory } from "./inventory";
@@ -25,6 +26,9 @@ export default async function VendorPage({
           Vendor / {state.stallName}
           {state.local && " · Local testing only"}
         </p>
+        <Link className="text-link" href="/vendor/profile">
+          Manage stall
+        </Link>
         <Inventory
           items={state.items}
           result={typeof result === "string" ? result : undefined}

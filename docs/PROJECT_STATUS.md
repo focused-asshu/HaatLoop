@@ -1,8 +1,8 @@
 # Project status — Phase 2
 
-Reviewers can filter applications and confirm decisions at /admin. Approved vendors can open /vendor from their account to manage private stock. Public listings and orders remain disabled. Custom SMTP and password recovery are deferred.
+Reviewers can filter applications and confirm decisions at /admin. Approved vendors can open /vendor from their account to manage private stock. Approved vendors can manage stall details and opt individual products into the browse-only marketplace. Prices, photos and stock appear for active items at open stalls. Ordering remains disabled. Custom SMTP and password recovery are deferred.
 
-[Accounts and vendor onboarding](ACCOUNTS.md) support local and hosted accounts. Applicants can choose pickup, home delivery or both. All three migrations are applied to HaatLoop Supabase. A rolled-back hosted test verified stock creation, version updates and isolation from another account.
+[Accounts and vendor onboarding](ACCOUNTS.md) support local and hosted accounts. Applicants can choose pickup, home delivery or both. All four migrations are applied to HaatLoop Supabase. A rolled-back hosted test verified stock creation, version updates and isolation from another account. A separate transaction confirmed anonymous listing visibility and removal when a stall closes.
 
 ## Pickup and home delivery preview
 

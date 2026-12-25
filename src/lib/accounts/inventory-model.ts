@@ -1,3 +1,11 @@
+export const categories = {
+  vegetables: "Vegetables",
+  fruit: "Fruit",
+  herbs: "Herbs",
+  other: "Other",
+};
+export const maxUploadBytes = 900_000;
+
 export type InventoryItem = {
   id: string;
   name: string;
@@ -5,10 +13,15 @@ export type InventoryItem = {
   quantity: number;
   pricePaise: number;
   active: boolean;
+  category: keyof typeof categories;
+  published: boolean;
+  photo: string | null;
   version: number;
 };
 
-export type InventoryInput = Omit<InventoryItem, "id" | "version">;
+export type InventoryInput = Omit<InventoryItem, "id" | "version" | "photo"> & {
+  photo?: string | null;
+};
 
 export function parseItem(form: FormData): InventoryInput | null {
   function field(key: string) {
@@ -22,7 +35,11 @@ export function parseItem(form: FormData): InventoryInput | null {
   const quantity = field("quantity");
   const price = field("price");
   const active = field("active") === "on";
+  const published = field("published") === "on";
+  const category = form.has("category") ? field("category") : "other";
   if (
+    !Object.hasOwn(categories, category) ||
+    (form.has("published") && !published) ||
     name.length < 2 ||
     name.length > 60 ||
     /\p{Cc}/u.test(name) ||
@@ -37,5 +54,13 @@ export function parseItem(form: FormData): InventoryInput | null {
   const [rupees, fraction = ""] = price.split(".");
   const pricePaise = Number(rupees) * 100 + Number(fraction.padEnd(2, "0"));
   if (!pricePaise) return null;
-  return { name, unit, quantity: Number(quantity), pricePaise, active };
+  return {
+    name,
+    unit,
+    quantity: Number(quantity),
+    pricePaise,
+    active,
+    published,
+    category: category as InventoryItem["category"],
+  };
 }

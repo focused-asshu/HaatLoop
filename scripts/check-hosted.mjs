@@ -19,6 +19,10 @@ const client = createClient(url.origin, process.env.SUPABASE_PUBLISHABLE_KEY, {
 });
 const checks = [
   [
+    "private stall profiles",
+    client.from("vendor_profiles").select("owner_id").limit(0),
+  ],
+  [
     "vendor applications",
     client.from("vendor_applications").select("owner_id").limit(0),
   ],
@@ -43,3 +47,9 @@ for (const [name, request] of checks) {
   }
   console.log("Anonymous access denied for " + name);
 }
+const { error } = await client
+  .from("marketplace_listings")
+  .select("id,category,photo,stall_name")
+  .limit(0);
+if (error) throw new Error("Marketplace read failed: " + error.code);
+console.log("Public marketplace projection available");

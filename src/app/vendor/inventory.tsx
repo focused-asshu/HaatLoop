@@ -4,8 +4,13 @@ import { useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useFormStatus } from "react-dom";
 import { Produce } from "@/components/brand/produce";
+import Image from "next/image";
 import { saveItem, removeItem } from "@/lib/accounts/inventory";
-import type { InventoryItem } from "@/lib/accounts/inventory-model";
+import {
+  categories,
+  maxUploadBytes,
+  type InventoryItem,
+} from "@/lib/accounts/inventory-model";
 import styles from "./inventory.module.css";
 
 const rupees = new Intl.NumberFormat("en-IN", {
@@ -81,8 +86,8 @@ export function Inventory({
         <div>
           <h1>Inventory</h1>
           <p>
-            Only you can see this stock. Adding an item won’t publish it or open
-            orders.
+            Choose which items to publish. Buyers see active, in-stock items
+            only while your stall is open.
           </p>
         </div>
         <button className="button" onClick={() => open({ mode: "add" })}>
@@ -94,11 +99,13 @@ export function Inventory({
           {result === "saved" ? "Item saved." : "Item removed."}
         </p>
       )}
-      {(result === "failed" || result === "invalid") && (
+      {(result === "failed" || result === "invalid" || result === "photo") && (
         <p role="alert" className={styles.notice}>
-          {result === "invalid"
-            ? "Check the item name, unit, quantity and price, then try again."
-            : "We couldn’t save that change. Refresh to check the latest stock before trying again."}
+          {result === "photo"
+            ? "Photo couldn’t be saved. Use a still JPEG, PNG or WebP up to 900 KB and 24 megapixels. Choose either replace or remove."
+            : result === "invalid"
+              ? "Check the item name, unit, quantity and price, then try again."
+              : "We couldn’t save that change. Refresh to check the latest stock before trying again."}
         </p>
       )}
       <div role="group" aria-label="Stock status" className={styles.filters}>
@@ -140,10 +147,24 @@ export function Inventory({
         {visible.map((item) => (
           <article className={styles.entry} key={item.id}>
             <div>
+              {item.photo && (
+                <Image
+                  className={styles.thumbnail}
+                  src={item.photo}
+                  alt=""
+                  width={76}
+                  height={76}
+                  unoptimized
+                />
+              )}
               <span className={styles.tag} data-stock={stock(item)}>
                 {stock(item)}
               </span>
               <h2>{item.name}</h2>
+              <small>
+                {categories[item.category]} ·{" "}
+                {item.published ? "Publication enabled" : "Private"}
+              </small>
             </div>
             <div>
               <p className="eyebrow">Quantity</p>
@@ -184,6 +205,10 @@ export function Inventory({
         {editor && (
           <form
             action={async (data) => {
+              const upload = data.get("photo");
+              if (upload instanceof File && !upload.name && !upload.size) {
+                data.delete("photo");
+              }
               try {
                 await (removing ? removeItem : saveItem)(data);
               } finally {
@@ -224,6 +249,19 @@ export function Inventory({
                   />
                 </label>
                 <label>
+                  Category
+                  <select
+                    name="category"
+                    defaultValue={selected?.category ?? "other"}
+                  >
+                    {Object.entries(categories).map(([key, label]) => (
+                      <option key={key} value={key}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
                   Unit
                   <select name="unit" defaultValue={selected?.unit ?? "kg"}>
                     <option value="kg">Kilogram (kg)</option>
@@ -261,6 +299,34 @@ export function Inventory({
                     inputMode="decimal"
                   />
                 </label>
+                <label>
+                  {selected?.photo
+                    ? "Replace photo"
+                    : "Product photo (optional)"}
+                  <input
+                    name="photo"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(event) => {
+                      const input = event.currentTarget;
+                      input.setCustomValidity(
+                        (input.files?.[0]?.size ?? 0) > maxUploadBytes
+                          ? "Choose a photo up to 900 KB."
+                          : "",
+                      );
+                      input.reportValidity();
+                    }}
+                  />
+                  <small>
+                    JPEG, PNG or WebP · Up to 900 KB and 24 megapixels
+                  </small>
+                </label>
+                {selected?.photo && (
+                  <label className={styles.check}>
+                    <input type="checkbox" name="removePhoto" />
+                    Remove current photo
+                  </label>
+                )}
                 <label className={styles.check}>
                   <input
                     type="checkbox"
@@ -269,6 +335,18 @@ export function Inventory({
                   />
                   Active in inventory
                 </label>
+                <label className={styles.check}>
+                  <input
+                    type="checkbox"
+                    name="published"
+                    defaultChecked={selected?.published ?? false}
+                  />
+                  Publish on the marketplace
+                </label>
+                <small>
+                  When your stall is open, active items with stock show publicly
+                  with their photo, quantity and price.
+                </small>
               </>
             )}
             <Actions

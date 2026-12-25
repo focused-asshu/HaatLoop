@@ -3,6 +3,8 @@ import { DatabaseSync } from "node:sqlite";
 import { expect, test } from "vitest";
 import { parseItem } from "@/lib/accounts/inventory-model";
 import { localInventory } from "@/lib/accounts/local-inventory";
+import { productPhoto } from "@/lib/accounts/photo";
+import sharp from "sharp";
 
 function form(fields: Record<string, string> = {}) {
   const result = new FormData();
@@ -26,6 +28,8 @@ test("accepts precise paise and whole stock, ignoring client-supplied ownership"
     quantity: 3,
     pricePaise: 3550,
     active: true,
+    published: false,
+    category: "other",
   });
   expect(parseItem(form({ price: ".01", quantity: "0" }))).toMatchObject({
     pricePaise: 1,
@@ -47,6 +51,8 @@ test("rejects ambiguous and invalid inventory input", () => {
     unit: ["box"],
     name: [" ", "x", "A\nB", "x".repeat(61)],
     active: ["yes"],
+    published: ["yes"],
+    category: ["", "unknown", "constructor"],
   }))
     for (const value of values)
       expect(parseItem(form({ [key]: value }))).toBeNull();
@@ -71,7 +77,7 @@ test("only approved owners can manage inventory and stale writes fail", () => {
     expect(alice.save(input, id, version)).toBe(false);
     expect(alice.remove(id, version)).toBe(false);
     expect(alice.list()).toEqual([
-      { ...input, id, quantity: 0, version: version + 1 },
+      { ...input, id, quantity: 0, version: version + 1, photo: null },
     ]);
     db.exec("UPDATE applications SET status='rejected' WHERE owner='alice'");
     expect(alice.list()).toEqual([]);
@@ -82,5 +88,54 @@ test("only approved owners can manage inventory and stale writes fail", () => {
     expect(alice.list()).toEqual([]);
   } finally {
     db.close();
+  }
+});
+
+test("normalizes photos, strips metadata, preserves and clears uploads", async () => {
+  const f = form({ published: "on", category: "fruit" });
+  const bytes = await sharp({
+    create: { width: 600, height: 300, channels: 3, background: "red" },
+  })
+    .withMetadata()
+    .png()
+    .toBuffer();
+  f.set(
+    "photo",
+    new File([new Uint8Array(bytes)], "fruit.png", { type: "image/png" }),
+  );
+  const photo = await productPhoto(f);
+  expect(photo).toMatch(/^data:image\/jpeg;base64,/);
+  const meta = await sharp(
+    Buffer.from(photo!.split(",")[1]!, "base64"),
+  ).metadata();
+  expect(meta).toMatchObject({ width: 360, height: 180, format: "jpeg" });
+  expect(meta.exif).toBeUndefined();
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec(
+      "CREATE TABLE applications(owner TEXT PRIMARY KEY,status TEXT); INSERT INTO applications VALUES ('alice','approved');",
+    );
+    const stock = localInventory(db, "alice");
+    const input = parseItem(f)!;
+    expect(stock.save({ ...input, photo })).toBe(true);
+    const { id } = stock.list()[0]!;
+    expect(stock.save(input, id, 1)).toBe(true);
+    expect(stock.list()[0]).toMatchObject({
+      published: true,
+      category: "fruit",
+      photo,
+    });
+    expect(stock.save({ ...input, photo: null }, id, 2)).toBe(true);
+    expect(stock.list()[0]?.photo).toBeNull();
+  } finally {
+    db.close();
+  }
+});
+
+test("rejects spoofed or oversized photos", async () => {
+  for (const data of ["<svg />", "a".repeat(900001)]) {
+    const f = form();
+    f.set("photo", new File([data], "photo.jpg", { type: "image/jpeg" }));
+    await expect(productPhoto(f)).rejects.toThrow();
   }
 });

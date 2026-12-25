@@ -49,6 +49,28 @@ try {
   assert.equal(item.owner_id, user(1));
   assert.equal(item.version, 1);
   assert.equal(item.active, true);
+  const feed = "select * from marketplace_listings";
+  const profile =
+    "insert into vendor_profiles(description,hours,is_open,pickup,delivery) values ('Test','Morning',true,true,false) on conflict(owner_id) do update set is_open=excluded.is_open";
+  await db.exec(profile);
+  await db.exec(profile);
+  assert.deepEqual(await rows(feed), []);
+  await db.exec("update vendor_inventory set published=true, category='fruit'");
+  await db.exec("set role anon");
+  await denied("select * from vendor_profiles");
+  const visible = await rows(feed);
+  assert.equal(visible.length, 1);
+  assert.equal(visible[0].id, item.id);
+  for (const field of ["phone", "owner_id", "pincode", "consent"])
+    assert.ok(!(field in visible[0]));
+  await applyAs(2);
+  assert.deepEqual(await rows("select * from vendor_profiles"), []);
+  await applyAs(3);
+  await denied(profile);
+  await applyAs(1);
+  await db.exec("update vendor_profiles set is_open=false");
+  assert.deepEqual(await rows(feed), []);
+  await db.exec(profile);
   await denied(
     insert
       .replace("name,", "owner_id,name,")
@@ -80,8 +102,9 @@ try {
   await applyAs(1, true);
   await blocked();
   await applyAs(1);
-  const [edited] = await rows(update);
-  assert.equal(edited.version, 2);
+  const [edited] = await rows(update.replace("version=1", "version=2"));
+  assert.deepEqual(await rows(feed), []);
+  assert.equal(edited.version, 3);
   assert.equal(edited.quantity, 0);
   assert.equal(edited.active, false);
   assert.ok(edited.updated_at > item.updated_at);

@@ -1,6 +1,6 @@
 # Phase 2 accounts and vendor applications
 
-Accounts are disabled by default. The four public pages still use demo listings. An application cannot publish stock or take orders.
+Accounts are disabled by default. An application alone cannot publish stock. Orders remain disabled.
 
 ## Local rehearsal
 
@@ -25,9 +25,9 @@ Sign up a separate local staff account, then run `npm run vendors:review -- gran
 
 ## Hosted staging setup
 
-The HaatLoop project already has both migrations. Skip SQL installation on that project. The following setup applies to a fresh environment. Supabase flags the authenticated reviewer functions because they run with elevated privileges. Keep their explicit membership checks and restricted grants. Private tables intentionally have no client policies.
+The HaatLoop project already has all four migrations. Skip SQL installation on that project. The following setup applies to a fresh environment. Supabase flags the authenticated reviewer functions because they run with elevated privileges. Keep their explicit membership checks and restricted grants. Private tables intentionally have no client policies.
 
-1. In an isolated Supabase project apply both files in [migrations](../supabase/migrations) once in filename order. Enable email and password authentication and email confirmation, disable anonymous sign-ins and set the Site URL to the HTTPS staging account page. After confirmation, sign in again.
+1. In an isolated Supabase project apply all SQL files in [migrations](../supabase/migrations) once in filename order. Enable email and password authentication and email confirmation, disable anonymous sign-ins and set the Site URL to the HTTPS staging account page. After confirmation, sign in again.
 2. Configure server environment variables from .env.example. Use `HAATLOOP_AUTH=supabase`, an HTTPS `SUPABASE_URL` and the project's `SUPABASE_PUBLISHABLE_KEY` beginning with sb_publishable_. No service key is needed. Restart the app. Local records are separate.
 3. With test identities verify confirmation delivery, session refresh, logout, duplicate submission and cross-account isolation. A trusted database operator grants access by inserting a verified staff account UUID into private.reviewers(user_id). Remove the row to revoke. Review through /admin and verify private.vendor_review_log. Reload the applicant's page to see the decision. Approval grants no listing permissions yet.
 
@@ -53,8 +53,8 @@ With hosted staging configured, run `npm run test:hosted` to check that anonymou
 
 `npm run test:db` exercises in-memory SQLite and runs the migration in embedded PostgreSQL with simulated Supabase roles and identity claims. It does not contact a hosted project. `npm run test:e2e` uses a separate local database after a production build.
 
-## Private inventory
+## Inventory and stall profiles
 
 After approval, open My account and follow the dashboard link to /vendor. Add stock by kilogram, piece or bunch. Prices are stored in paise. Pausing an item keeps its quantity. Removing an item requires confirmation. Reload before retrying a conflicting edit.
 
-Apply the vendor inventory migration after vendor review. The server and database check ownership and approval. Run `npm run test:db` for local checks and `npm run test:hosted` for anonymous access checks. Stock does not appear in the demo marketplace.
+Apply the vendor inventory migration after vendor review. The server and database check ownership and approval. Run `npm run test:db` for local checks and `npm run test:hosted` for anonymous access checks. Apply the marketplace migration last. Existing items start private. Under Manage stall, set hours, description and fulfilment methods. Open the stall and publish individual items to show active stock with positive quantities. Closing the stall hides all items without changing their publication settings. Hours are descriptive only. The marketplace shows the latest 30 eligible products on refresh and falls back to labeled demos when empty or unavailable. Photos accept JPEG, PNG or WebP up to 900 KB and 24 megapixels. The app removes metadata and stores a JPEG up to 360 pixels on its longest side.

@@ -3,6 +3,8 @@ import { defineConfig } from "@playwright/test";
 process.env.HAATLOOP_E2E_DB ??= ".haatloop/e2e-" + process.pid + ".sqlite";
 export default defineConfig({
   testDir: "./tests/e2e",
+  // Publishing stock changes the shared marketplace during the account test.
+  workers: 1,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
   reporter: "list",

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getStore } from "./server";
 import { mode, readSession } from "./session";
 import { parseItem, type InventoryItem } from "./inventory-model";
+import { productPhoto } from "./photo";
 
 async function access() {
   const session = readSession(await cookies());
@@ -37,7 +38,9 @@ export async function inventoryState() {
   const { local, stallName } = a;
   if (a.local) return { local, stallName, items: a.items.list() };
   const { data, error } = await a.items
-    .select("id,name,unit,quantity,pricePaise:price_paise,active,version")
+    .select(
+      "id,name,unit,quantity,pricePaise:price_paise,active,version,category,published,photo",
+    )
     .order("updated_at", { ascending: false })
     .order("id", { ascending: false });
   if (error) throw new Error("Inventory unavailable");
@@ -67,6 +70,12 @@ async function mutate(form: FormData, remove: boolean) {
   }
   const input = parseItem(form);
   if (!input) return "invalid";
+  try {
+    const photo = await productPhoto(form);
+    if (photo !== undefined) input.photo = photo;
+  } catch {
+    return "photo";
+  }
   if (a.local)
     return a.items.save(
       input,
@@ -86,6 +95,7 @@ async function mutate(form: FormData, remove: boolean) {
 async function submit(form: FormData, remove: boolean) {
   const result = await mutate(form, remove).catch(() => "failed");
   revalidatePath("/vendor");
+  revalidatePath("/marketplace");
   redirect("/vendor?result=" + result);
 }
 export async function saveItem(form: FormData) {

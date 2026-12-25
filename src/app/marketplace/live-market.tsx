@@ -1,0 +1,168 @@
+"use client";
+
+import Image from "next/image";
+import { useRef, useState } from "react";
+import type { LiveListing } from "@/lib/accounts/listings";
+import { formatINR } from "@/lib/currency";
+import styles from "./live-market.module.css";
+
+const categories = {
+  all: "All produce",
+  vegetables: "Vegetables",
+  fruit: "Fruit",
+  herbs: "Herbs",
+  other: "Other",
+};
+
+export function LiveMarket({ items }: { items: LiveListing[] }) {
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("all");
+  const [method, setMethod] = useState("all");
+  const search = useRef<HTMLInputElement>(null);
+  const terms = query.toLowerCase().trim().split(/\s+/);
+  const results = items.filter((item) => {
+    if (category !== "all" && item.category !== category) return false;
+    if (
+      (method === "pickup" && !item.pickup) ||
+      (method === "delivery" && !item.delivery)
+    )
+      return false;
+    const text = [
+      item.name,
+      item.stall_name,
+      item.market,
+      item.city,
+      item.state,
+      item.category,
+    ]
+      .join(" ")
+      .toLowerCase();
+    return terms.every((term) => text.includes(term));
+  });
+  function reset() {
+    setQuery("");
+    setCategory("all");
+    setMethod("all");
+    search.current?.focus();
+  }
+  return (
+    <section
+      className="preview-section marketplace-browser"
+      aria-labelledby="marketplace-heading"
+    >
+      <div className="container">
+        <div className="preview-controls">
+          <div className="search-sort">
+            <label>
+              Search produce, stalls or places
+              <input
+                type="search"
+                ref={search}
+                value={query}
+                placeholder="Try tomatoes or a market name"
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </label>
+            <label>
+              How to get it
+              <select
+                value={method}
+                onChange={(event) => setMethod(event.target.value)}
+              >
+                <option value="all">Any option</option>
+                <option value="pickup">Stall pickup</option>
+                <option value="delivery">Home delivery</option>
+              </select>
+            </label>
+          </div>
+          <fieldset className="filter-chips">
+            <legend className="sr-only">Produce category</legend>
+            {Object.entries(categories).map(([key, label]) => (
+              <button
+                key={key}
+                aria-pressed={category === key}
+                onClick={() => setCategory(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </fieldset>
+          <div className="filter-help">
+            <p role="status">
+              {results.length} of {items.length}{" "}
+              {items.length === 1 ? "item" : "items"}
+            </p>
+            <button className="text-link reset-link" onClick={reset}>
+              Reset all
+            </button>
+          </div>
+        </div>
+        {results.length ? (
+          <div className={`listing-grid ${styles.grid}`}>
+            {results.map((item) => (
+              <article key={item.id} className="listing-ticket">
+                {item.photo && (
+                  <div className="listing-art">
+                    <Image
+                      unoptimized
+                      fill
+                      src={item.photo}
+                      alt={item.name}
+                      style={{ objectFit: "cover" }}
+                    />
+                  </div>
+                )}
+                <div className="listing-body">
+                  <p className="eyebrow">{item.category}</p>
+                  <h2>{item.name}</h2>
+                  <p className="condition">
+                    {item.stall_name}
+                    <br />
+                    {item.market}, {item.city}, {item.state}
+                  </p>
+                  <div className="listing-price">
+                    <strong>
+                      {formatINR(item.price_paise)}
+                      <small> / {item.unit}</small>
+                    </strong>
+                  </div>
+                  <dl>
+                    <div>
+                      <dt>Available</dt>
+                      <dd>
+                        {item.quantity} {item.unit}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Stall pickup</dt>
+                      <dd>{item.pickup ? "Offered" : "Unavailable"}</dd>
+                    </div>
+                    <div>
+                      <dt>Home delivery</dt>
+                      <dd>{item.delivery ? "Offered" : "Unavailable"}</dd>
+                    </div>
+                  </dl>
+                  <details>
+                    <summary>Stall details</summary>
+                    <p>
+                      <strong>Hours</strong> {item.hours || "Not provided"}
+                    </p>
+                    {item.description && <p>{item.description}</p>}
+                  </details>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="empty-state">
+            <h2>No items match.</h2>
+            <p>Try another market or clear your filters.</p>
+            <button className="button" onClick={reset}>
+              Reset filters
+            </button>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

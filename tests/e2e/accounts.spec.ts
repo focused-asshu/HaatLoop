@@ -139,9 +139,7 @@ test("buyer account, private application and sign out", async ({
   await expect(main).toContainText(approve ? "Approved" : "Declined");
   await main.getByRole("link", { name: "View application" }).click();
   await expect(main).toContainText(
-    approve
-      ? "Listings and orders are still closed"
-      : "Resubmissions are closed",
+    approve ? "Open your stall" : "Resubmissions are closed",
   );
   await check("reviewed");
   if (!approve) {
@@ -150,22 +148,68 @@ test("buyer account, private application and sign out", async ({
     return;
   }
   await main.getByText("Manage inventory").click();
+  await main.getByText("Manage stall").click();
+  await main.locator("[name=description]").fill("Fresh seasonal produce");
+  await main.locator("[name=hours]").fill("7 am to noon");
+  await main.locator("[name=is_open]").check();
+  await button("Save profile").click();
+  await expect(main).toContainText(/profile saved/i);
+  await page.reload();
+  await expect(main.locator("[name=is_open]")).toBeChecked();
+  await check("stall");
+  await page.goto("/vendor");
   await button("Add item").click();
   const modal = page.getByRole("dialog");
   await modal.locator("[name=name]").fill("Tomatoes");
   await modal.locator("[name=quantity]").fill("12");
   await modal.locator("[name=price]").fill("42.50");
+  await modal.locator("[name=category]").selectOption("vegetables");
+  await modal.locator("[name=published]").check();
+  await modal.locator("[name=photo]").setInputFiles({
+    name: "item.png",
+    mimeType: "image/png",
+    buffer: await page.screenshot({
+      clip: { x: 0, y: 0, width: 40, height: 40 },
+    }),
+  });
   await modal.getByText("Save item").click();
   const item = main.getByRole("article").filter({ hasText: "Tomatoes" });
   await expect(item).toBeVisible();
   await page.reload();
   await check("inventory");
+  const shopper = await page
+    .context()
+    .browser()!
+    .newPage({ viewport: { width: 360, height: 800 } });
+  await shopper.goto("/marketplace");
+  const card = shopper.getByRole("article").filter({ hasText: stall });
+  await expect(card).toBeVisible();
+  await expect(card.locator("img").first()).toHaveJSProperty("complete", true);
+  await shopper.getByRole("button", { name: /Vegetables/ }).click();
+  await card.getByText("Stall details").click();
+  await expect(card).toContainText("Fresh seasonal produce");
+  await shopper.getByRole("searchbox").fill("zzz");
+  await expect(card).toHaveCount(0);
+  await shopper.getByRole("searchbox").fill("tomatoes");
+  await expect(card).toBeVisible();
+  expect(
+    await shopper.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await shopper.screenshot({
+    path: info.outputPath("live.png"),
+    fullPage: true,
+  });
   await page.setViewportSize({ width: 360, height: 800 });
   await item.getByText("Edit", { exact: true }).click();
   await modal.locator("[name=active]").uncheck();
   await modal.getByText("Save item").click();
   await expect(item).toContainText("Paused");
   await check("paused");
+  await shopper.reload();
+  await expect(shopper.getByText(stall)).toHaveCount(0);
+  await shopper.close();
   await item.getByText("Remove", { exact: true }).click();
   await modal.getByText("Confirm removal").click();
   await expect(item).toHaveCount(0);

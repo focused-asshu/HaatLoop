@@ -194,6 +194,7 @@ button {
   text-decoration-thickness: 2px;
 }
 .skip-link {
+  clip-path: inset(50%);
   position: fixed;
   top: 8px;
   left: 8px;
@@ -204,5 +205,6 @@ button {
   transform: translateY(-160%);
 }
 .skip-link:focus {
+  clip-path: none;
   transform: translateY(0);
 }
