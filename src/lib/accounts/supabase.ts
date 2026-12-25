@@ -3,6 +3,7 @@ import {
   type AuthError,
   type Session as ProviderSession,
 } from "@supabase/supabase-js";
+import { site } from "@/config/site";
 import type { AccountStore, Application, AuthResult, Session } from "./types";
 
 function tokens(session: ProviderSession): Session {
@@ -71,7 +72,11 @@ export function supabaseStore(): AccountStore {
       return !error && data === true;
     },
     async signUp(email, password) {
-      const { data, error } = await client().auth.signUp({ email, password });
+      const { data, error } = await client().auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: new URL("/account", site.url).href },
+      });
       return result(data.session, error);
     },
     async signIn(email, password) {
