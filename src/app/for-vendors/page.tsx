@@ -7,7 +7,7 @@ import { pageMetadata } from "@/config/page-metadata";
 
 export const metadata = pageMetadata(
   "For vendors",
-  "A practical look at HaatLoop’s proposed produce listings, vendor-set prices, stall pickup and home delivery. Vendor onboarding and live reservations are not available.",
+  "A practical look at HaatLoop’s proposed produce listings, vendor-set prices, stall pickup and home delivery. Learn how vendor applications work.",
   "/for-vendors",
 );
 
@@ -206,17 +206,17 @@ export default function ForVendors() {
       >
         <span className="badge">Where things stand</span>
         <h2 id="vendor-status-title">
-          An idea taking shape.
+          Have a stall?
           <br />
-          No sign-up needed.
+          Start with an account.
         </h2>
         <p className="lead">
-          HaatLoop is under development. Vendor onboarding and live reservations
-          are not available. The commercial model is unvalidated, and
-          verification and safety enforcement remain future work.
+          Where applications are open, sign in to share your stall details and
+          choose pickup, home delivery or both. Applications need review.
+          Listings and orders are still in preview.
         </p>
-        <Link prefetch={false} className="button" href="/marketplace">
-          Explore the marketplace preview <span aria-hidden="true">→</span>
+        <Link prefetch={false} className="button" href="/account">
+          Go to my account <span aria-hidden="true">→</span>
         </Link>
       </section>
     </SiteShell>

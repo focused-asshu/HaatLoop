@@ -1,5 +1,6 @@
 import { defineConfig } from "@playwright/test";
 
+process.env.HAATLOOP_E2E_DB ??= ".haatloop/e2e-" + process.pid + ".sqlite";
 export default defineConfig({
   testDir: "./tests/e2e",
   forbidOnly: Boolean(process.env.CI),
@@ -22,6 +23,10 @@ export default defineConfig({
     command: "npm run start -- --hostname 127.0.0.1 --port 3100",
     url: "http://127.0.0.1:3100",
     reuseExistingServer: false,
+    env: {
+      HAATLOOP_AUTH: "local",
+      HAATLOOP_DB_PATH: process.env.HAATLOOP_E2E_DB,
+    },
     timeout: 60_000,
   },
 });

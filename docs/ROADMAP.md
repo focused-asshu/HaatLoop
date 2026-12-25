@@ -16,9 +16,11 @@ The preview now covers both **reserve and pick up** and **home delivery**. Listi
 
 ## Phase 2 — validate both options before building live orders
 
+**Current milestone — accounts and field preparation.** [Buyer authentication, vendor applications and review](ACCOUNTS.md) are ready for local rehearsal. The staff dashboard is implemented. Hosted database checks passed. Email confirmation and first reviewer enrolment remain open. Start with the [interview guide](RESEARCH.md) and [pilot runbook](PILOT.md). No customer interviews or trials have been recorded yet.
+
 - Interview buyers and vendors in a local Indian market. Test stall collection and delivery with manual trials. Compare the total price, time saved, vendor effort and whether a sale would otherwise have been lost.
 - Agree on delivery coverage, capacity, responsibility for transport, fees, payment, handling standards and responses to missed pickups or failed deliveries. Decide who needs address access and when to delete it.
-- After founder review, build authenticated buyer and vendor accounts, dated listings, method-specific cutoffs and one stock record shared by both options. Check permissions and capacity on the server. Make holds, expiry, cancellation and completion safe to retry.
+- After founder review, build vendor permissions, dated listings, method-specific cutoffs and one stock record shared by both options. Check permissions and capacity on the server. Make holds, expiry, cancellation and completion safe to retry.
 - Test simultaneous requests for the last unit, stale fees, closed windows, unauthorised address access and dispatch racing cancellation before any live trial.
 
 ## Phase 3 — pilot pickup and delivery

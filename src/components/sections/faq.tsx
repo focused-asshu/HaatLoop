@@ -9,7 +9,7 @@ export const faqs = [
   ],
   [
     "Who could list produce?",
-    "The intended users are small vegetable vendors with suitable edible produce left to offer. Vendor onboarding is not available yet.",
+    "The intended users are small vegetable vendors with suitable edible produce left to offer. Where applications are open, sign in to My account to submit your stall for review. Applying does not publish a listing.",
   ],
   [
     "How would pickup work?",
