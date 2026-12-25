@@ -13,7 +13,7 @@ export const applicationStatus: Record<Application["status"], string> = {
 export const applicationGuidance: Record<Application["status"], string> = {
   pending: "We’ve received your details. Check this page for a decision.",
   approved:
-    "Your stall application is approved. Open your stall and publish items to show them in the marketplace. Orders are still closed.",
+    "Your stall application is approved. Open your stall and publish items to receive order requests.",
   rejected:
     "Your application was declined. You can review the details below. Resubmissions are closed.",
 };

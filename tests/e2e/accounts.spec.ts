@@ -7,7 +7,7 @@ import { DatabaseSync } from "node:sqlite";
 test("buyer account, private application and sign out", async ({
   page,
 }, info) => {
-  test.setTimeout(120000);
+  test.setTimeout(210000);
   const stall = "Test stall " + info.project.name;
   const email = randomUUID() + "@example.invalid";
   const password = randomUUID();
@@ -201,6 +201,80 @@ test("buyer account, private application and sign out", async ({
     path: info.outputPath("live.png"),
     fullPage: true,
   });
+  const customer = randomUUID() + "@example.invalid";
+  await shopper.goto("/account?mode=signup");
+  await shopper.locator("[name=email]").fill(customer);
+  await shopper.locator("[name=password]").fill(randomUUID());
+  await shopper.getByRole("button", { name: "Create account" }).click();
+  await expect(shopper.locator("main")).toContainText(customer);
+  for (const flow of ["pickup", "delivery", "cancel"]) {
+    const method = flow === "cancel" ? "pickup" : flow;
+    await shopper.goto("/marketplace");
+    await card.getByText("Add to cart").click();
+    await expect(card).toContainText("Added to cart");
+    await shopper.goto("/cart");
+    await shopper.locator("[name=method]").selectOption(method);
+    await shopper
+      .locator("[name=time]")
+      .fill(new Date(Date.now() + 86400000).toISOString().slice(0, 16));
+    await shopper.locator("[name=phone]").fill("9111111111");
+    if (method === "delivery")
+      await shopper
+        .locator("[name=address]")
+        .fill("123 Sample market Pune 411001");
+    expect(
+      await shopper.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await shopper.getByText("Place order", { exact: true }).click();
+    await expect(shopper.locator("main")).toContainText(
+      "Awaiting confirmation",
+      { timeout: 12000 },
+    );
+    expect(
+      await shopper.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    if (flow === "cancel") {
+      await shopper
+        .locator("summary")
+        .filter({ hasText: "Cancel request" })
+        .click();
+      await shopper.getByRole("button", { name: "Cancel request" }).click();
+      await expect(shopper.locator("main")).toContainText("No active orders");
+      await shopper.goto("/orders?view=history");
+      await expect(shopper.getByRole("article").first()).toContainText(
+        "Cancelled",
+      );
+      continue;
+    }
+    await page.goto("/vendor/orders");
+    await expect(main).toContainText("₹42.50");
+    await check(method + "-request");
+    await button("Accept order").click();
+    await button(
+      method === "pickup" ? "Mark ready for pickup" : "Mark out for delivery",
+    ).click();
+    await expect(main.locator("article strong").first()).toHaveText(
+      method === "pickup" ? "Ready for pickup" : "Out for delivery",
+    );
+    await shopper.reload();
+    await expect(shopper.locator("[aria-current=step]")).toHaveText(
+      method === "pickup" ? "Ready for pickup" : "Out for delivery",
+    );
+    await main.locator("summary").filter({ hasText: "Complete order" }).click();
+    await button("Complete order").click();
+    await expect(main).toContainText("No active orders");
+    await shopper.goto("/orders?view=history");
+    await expect(shopper.getByRole("article").first()).toContainText(
+      "Completed",
+    );
+  }
+  await shopper.goto("/marketplace");
+  await expect(card).toContainText("10 kg");
+  await page.goto("/vendor");
   await page.setViewportSize({ width: 360, height: 800 });
   await item.getByText("Edit", { exact: true }).click();
   await modal.locator("[name=active]").uncheck();

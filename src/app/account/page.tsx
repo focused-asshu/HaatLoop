@@ -40,10 +40,18 @@ export default async function AccountPage({
       <AccountShell
         local={local}
         title="Your account"
-        description="Explore demo listings or manage your vendor application. Live orders are still closed."
+        description="Track your orders or manage your vendor application."
       >
         <p className="eyebrow">Signed in as</p>
         <p className={styles.email}>{user.email}</p>
+        <div className={styles.links}>
+          <Link href="/orders" className="text-link">
+            My orders
+          </Link>
+          <Link href="/cart" className="text-link">
+            View cart
+          </Link>
+        </div>
         {application?.status === "approved" && (
           <Link href="/vendor" className="button">
             Manage inventory
@@ -71,7 +79,7 @@ export default async function AccountPage({
         </div>
         <div className={styles.links}>
           <Link href="/marketplace" className="text-link">
-            Browse the preview
+            Browse marketplace
           </Link>
           <form action={signOut}>
             <button className="text-link" type="submit">

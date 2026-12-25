@@ -5,7 +5,7 @@ export const faqs = [
   ],
   [
     "Is it available for real orders?",
-    "No. This website is a concept and interactive demo. There is no live inventory, reservation service or announced launch date.",
+    "Only published products from open stalls accept orders. When there is no live inventory, the marketplace shows examples labeled Demo.",
   ],
   [
     "Who could list produce?",
@@ -13,15 +13,15 @@ export const faqs = [
   ],
   [
     "How would pickup work?",
-    "A buyer would choose a listing and quantity, then collect from the vendor within the stated pickup window. The detailed pickup and cancellation policies are still to be developed.",
+    "Request a time and check My orders for confirmation. You can cancel while the request is pending. Collect once the stall marks it ready.",
   ],
   [
     "How would payment work?",
-    "For pickup, you would pay the vendor directly. Delivery payment arrangements are still being explored. HaatLoop does not process payments on this website.",
+    "Pay at pickup or delivery. HaatLoop does not process online payments.",
   ],
   [
     "Would there be delivery?",
-    "Yes. Home delivery is planned alongside stall pickup. You would see whether your area is covered, the estimated delivery window and any fee before reserving. Neither option is live yet.",
+    "Where offered, enter your address and request a delivery time. The stall must confirm your request. Check My orders for dispatch updates.",
   ],
   [
     "How would quality be handled?",

@@ -6,7 +6,7 @@ import { LiveMarket } from "./live-market";
 
 export const metadata = pageMetadata(
   "Marketplace",
-  "Browse produce shared by local stalls. Compare prices, stall pickup and home delivery. Orders are unavailable.",
+  "Browse produce shared by local stalls. Compare prices and request pickup or home delivery from open stalls.",
   "/marketplace",
 );
 
@@ -23,10 +23,10 @@ export default async function Marketplace() {
                 Fresh from <em>local stalls.</em>
               </h1>
               <div>
-                <span className="badge">Vendor listings · Browse only</span>
+                <span className="badge">Live stall listings</span>
                 <p>
                   Browse up to 30 of the latest items from open stalls. Refresh
-                  to check availability. Orders are unavailable.
+                  to check availability. The stall confirms your requested time.
                 </p>
               </div>
             </div>

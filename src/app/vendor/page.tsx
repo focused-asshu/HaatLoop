@@ -29,6 +29,10 @@ export default async function VendorPage({
         <Link className="text-link" href="/vendor/profile">
           Manage stall
         </Link>
+        {" · "}
+        <Link className="text-link" href="/vendor/orders">
+          Stall orders
+        </Link>
         <Inventory
           items={state.items}
           result={typeof result === "string" ? result : undefined}

@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import { add, useBasket } from "../cart/basket";
 import { useRef, useState } from "react";
 import type { LiveListing } from "@/lib/accounts/listings";
 import { formatINR } from "@/lib/currency";
@@ -15,6 +17,10 @@ const categories = {
 };
 
 export function LiveMarket({ items }: { items: LiveListing[] }) {
+  const cart = useBasket();
+  const [notice, setNotice] = useState<{ id: string; message: string } | null>(
+    null,
+  );
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [method, setMethod] = useState("all");
@@ -52,6 +58,17 @@ export function LiveMarket({ items }: { items: LiveListing[] }) {
     >
       <div className="container">
         <div className="preview-controls">
+          <div className="actions">
+            <Link href="/cart" prefetch={false} className="button">
+              View cart
+              {cart?.lines.length
+                ? " (" +
+                  cart.lines.reduce((sum, line) => sum + line.quantity, 0) +
+                  ")"
+                : ""}
+            </Link>
+            <span>One stall per order · Pay at handoff</span>
+          </div>
           <div className="search-sort">
             <label>
               Search produce, stalls or places
@@ -149,6 +166,27 @@ export function LiveMarket({ items }: { items: LiveListing[] }) {
                     </p>
                     {item.description && <p>{item.description}</p>}
                   </details>
+                  <button
+                    type="button"
+                    className="button"
+                    onClick={() => {
+                      const error = add(item);
+                      setNotice({
+                        id: item.id,
+                        message: error ?? "Added to cart.",
+                      });
+                    }}
+                  >
+                    Add to cart
+                  </button>
+                  {notice?.id === item.id && (
+                    <p role="status" className={styles.notice}>
+                      {notice.message}{" "}
+                      <Link className="text-link" prefetch={false} href="/cart">
+                        Review cart
+                      </Link>
+                    </p>
+                  )}
                 </div>
               </article>
             ))}

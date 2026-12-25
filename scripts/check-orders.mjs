@@ -1,0 +1,132 @@
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { PGlite } from "@electric-sql/pglite";
+
+const db = new PGlite();
+const user = (n) => "00000000-0000-4000-8000-00000000000" + n;
+const as = (n, guest = false) =>
+  db.exec(`set role authenticated;
+set request.jwt.claim.sub='${user(n)}';
+set request.jwt.claims='{"is_anonymous":${guest}}'`);
+const rows = async (sql) => (await db.query(sql)).rows;
+const denied = (sql) => assert.rejects(db.exec(sql), { code: "42501" });
+const stock = async () =>
+  (
+    await rows(
+      "select quantity,held_quantity from vendor_inventory order by id",
+    )
+  )[0];
+const product = (n, quantity = 2) => ({
+  id: user(n),
+  quantity,
+  price_paise: 4000,
+});
+const checkout = (
+  lines = [product(1)],
+  method = "pickup",
+  request = randomUUID(),
+  hours = 4,
+  address = "",
+) =>
+  `select place_order('${JSON.stringify(lines)}','${method}',now()+interval '${hours} hours','9000000000','${address}','${request}') as id`;
+const change = (id, status) => `select change_order('${id}','${status}')`;
+try {
+  await db.exec(`create role anon; create role authenticated; create schema auth;
+ create table auth.users(id uuid primary key);
+ create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+ grant usage on schema auth to authenticated;`);
+  const dir = new URL("../supabase/migrations/", import.meta.url);
+  for (const file of readdirSync(dir)
+    .filter((f) => f.endsWith(".sql"))
+    .sort())
+    await db.exec(readFileSync(new URL(file, dir), "utf8"));
+  for (const n of [1, 2, 3]) {
+    await db.exec(`insert into auth.users values ('${user(n)}')`);
+    if (n === 3) continue;
+    await db.exec(`insert into vendor_applications(owner_id,stall_name,market,city,state,pincode,phone,pickup,delivery,consent,status)
+  values ('${user(n)}','Shop','Market','Pune','Maharashtra','411001','9000000000',true,true,true,'approved');
+  insert into vendor_profiles(owner_id,is_open,pickup,delivery) values ('${user(n)}',true,true,true);
+  insert into vendor_inventory(id,owner_id,name,unit,quantity,price_paise,published)
+  values ('${user(n)}','${user(n)}','Tomatoes','kg',6,4000,true)`);
+  }
+  await db.exec("set role anon");
+  await denied("select * from orders");
+  await denied(checkout());
+  assert.equal(
+    (await rows("select distinct stall_id from marketplace_listings")).length,
+    2,
+  );
+  await as(1);
+  await assert.rejects(db.exec(checkout()), { code: "P0001" });
+  await as(3, true);
+  await denied(checkout());
+  await as(3);
+  for (const sql of [
+    checkout([]),
+    checkout([product(1), product(1)]),
+    checkout([product(1), product(2)]),
+    checkout([product(1, 7)]),
+    checkout([{ ...product(1), price_paise: 1 }]),
+    checkout(undefined, "pickup", undefined, 0),
+    checkout(undefined, "delivery"),
+    checkout(undefined, "pickup", undefined, 169),
+  ])
+    await assert.rejects(db.exec(sql), { code: "P0001" });
+  const request = checkout();
+  const [{ id }] = await rows(request);
+  assert.deepEqual(await rows(request), [{ id }]);
+  assert.equal(
+    Number((await rows("select total_paise from orders"))[0].total_paise),
+    8000,
+  );
+  await denied("update orders set status='accepted'");
+  await assert.rejects(db.exec(change(id, "accepted")), { code: "P0001" });
+  await as(2);
+  assert.deepEqual(await rows("select * from orders"), []);
+  await assert.rejects(db.exec(change(id, "accepted")), { code: "P0001" });
+  await as(1);
+  assert.deepEqual(await stock(), { quantity: 4, held_quantity: 2 });
+  await denied("update vendor_inventory set held_quantity=0");
+  await assert.rejects(db.exec("delete from vendor_inventory"), {
+    code: "P0001",
+  });
+  await assert.rejects(db.exec("update vendor_inventory set unit='piece'"), {
+    code: "P0001",
+  });
+  await assert.rejects(db.exec("update vendor_inventory set quantity=9999"), {
+    code: "23514",
+  });
+  await as(3);
+  await db.exec(change(id, "cancelled"));
+  await assert.rejects(db.exec(change(id, "cancelled")), { code: "P0001" });
+  const [reject] = await rows(checkout());
+  await as(1);
+  await db.exec(change(reject.id, "rejected"));
+  assert.deepEqual(await stock(), { quantity: 6, held_quantity: 0 });
+  for (const method of ["pickup", "delivery"]) {
+    await as(3);
+    const [order] = await rows(
+      checkout(
+        undefined,
+        method,
+        undefined,
+        4,
+        method === "delivery" ? "Test Road 10" : "",
+      ),
+    );
+    await as(1);
+    await db.exec(change(order.id, "accepted"));
+    await assert.rejects(db.exec(change(order.id, "completed")), {
+      code: "P0001",
+    });
+    await db.exec(
+      change(order.id, method === "pickup" ? "ready" : "dispatched"),
+    );
+    await db.exec(change(order.id, "completed"));
+  }
+  assert.deepEqual(await stock(), { quantity: 2, held_quantity: 0 });
+  console.log("Order isolation, stock holds, retries and transitions passed");
+} finally {
+  await db.close();
+}

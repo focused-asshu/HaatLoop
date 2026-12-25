@@ -1,8 +1,10 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { connection } from "next/server";
 import { mode } from "./session";
 
 export type LiveListing = {
+  stall_id: string;
   id: string;
   name: string;
   unit: string;
@@ -29,7 +31,7 @@ export async function liveListings(): Promise<LiveListing[] | null> {
       const { data, error } = await accountClient()
         .from("marketplace_listings")
         .select(
-          "id,name,unit,quantity,price_paise,category,photo,stall_name,market,city,state,description,hours,pickup,delivery",
+          "id,name,unit,quantity,price_paise,category,photo,stall_id,stall_name,market,city,state,description,hours,pickup,delivery",
         );
       return error ? null : (data as LiveListing[]);
     }
@@ -47,7 +49,7 @@ export async function liveListings(): Promise<LiveListing[] | null> {
     ensureInventory(db);
     const rows = db
       .prepare(
-        `select i.id,i.name,i.unit,i.quantity,i.pricePaise as price_paise,i.category,i.photo,
+        `select i.id,i.owner as stall_id,i.name,i.unit,i.quantity,i.pricePaise as price_paise,i.category,i.photo,
  a.stallName as stall_name,a.market,a.city,a.state,p.description,p.hours,p.pickup,p.delivery
  from vendor_inventory i join applications a on a.owner=i.owner join vendor_profiles p on p.owner_id=i.owner
  where a.status='approved' and p.is_open and i.published and i.active and i.quantity>0
@@ -56,6 +58,7 @@ export async function liveListings(): Promise<LiveListing[] | null> {
       .all();
     return rows.map((row) => ({
       ...row,
+      stall_id: createHash("sha256").update(String(row.stall_id)).digest("hex"),
       pickup: !!row.pickup,
       delivery: !!row.delivery,
     })) as LiveListing[];

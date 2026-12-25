@@ -213,7 +213,7 @@ export default function ForVendors() {
         <p className="lead">
           Where applications are open, sign in to share your stall details and
           choose pickup, home delivery or both. Applications need review.
-          Listings and orders are still in preview.
+          Approved stalls can publish stock and manage requests.
         </p>
         <Link prefetch={false} className="button" href="/account">
           Go to my account <span aria-hidden="true">→</span>
