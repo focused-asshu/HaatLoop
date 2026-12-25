@@ -66,7 +66,7 @@ For future integration, keep demo fixtures separate. Introduce a validated publi
 
 ## Future Supabase strategy — not implemented
 
-Use Supabase Postgres, Auth, and Storage only in later phases after validating scope and resolving state semantics. Define version-controlled migrations, ownership relationships, and deny-by-default row-level security before exposing tables. Test policies with multiple users and unauthorized requests. Backend integrations and secrets must remain server-side where appropriate; never place a service-role key in browser code.
+[Phase 2](ACCOUNTS.md) uses Supabase Auth and Postgres for hosted accounts and SQLite for isolated local testing. Server actions validate inputs and read HTTP-only cookies. The proxy refreshes Supabase sessions on account routes. Application ownership comes from the authenticated identity. Storage is deferred. Define version-controlled migrations, ownership relationships, and deny-by-default row-level security before exposing tables. Test policies with multiple users and unauthorized requests. Backend integrations and secrets must remain server-side where appropriate; never place a service-role key in browser code.
 
 Required later controls:
 

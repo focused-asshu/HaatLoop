@@ -1,0 +1,140 @@
+.workspace {
+  padding-block: clamp(2rem, 6vw, 5rem);
+  overflow-wrap: anywhere;
+}
+.workspace h1 {
+  font-size: clamp(2.4rem, 5vw, 4.75rem);
+  color: var(--primary);
+  margin-block: 0.75rem 1rem;
+}
+.workspace h2 {
+  color: var(--primary);
+  font-size: clamp(1.7rem, 3vw, 2.25rem);
+  margin-bottom: 0.65rem;
+}
+.notice {
+  margin-top: 1.25rem;
+  padding: 0.8rem 1rem;
+  background: var(--elevated);
+  border-left: 4px solid var(--primary);
+}
+.notice[role="alert"] {
+  border-color: var(--destructive);
+}
+.filters,
+.meta,
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+.filters {
+  margin: 2rem 0 1.5rem;
+}
+.filters a,
+.decline {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 48px;
+  color: var(--primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  padding: 0.5rem 1rem;
+}
+.filters span {
+  font-variant-numeric: tabular-nums;
+}
+.filters a:hover,
+.decline:hover {
+  background: var(--elevated);
+}
+.filters a[aria-current] {
+  background: var(--primary);
+  color: var(--surface);
+}
+.filters a[aria-current] span {
+  color: var(--secondary);
+}
+.decline {
+  color: var(--destructive);
+  border-color: currentColor;
+}
+.entry,
+.empty {
+  background: var(--surface);
+  border-top: 3px solid var(--primary);
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+.empty {
+  text-align: center;
+  padding-block: 4rem;
+}
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16rem 15rem;
+  align-items: center;
+  gap: 1.5rem;
+  margin-bottom: 1rem;
+}
+.meta {
+  font-size: 0.83rem;
+  color: var(--muted);
+  margin-bottom: 0.85rem;
+}
+.meta span {
+  background: var(--elevated);
+  color: var(--foreground);
+  padding: 0.2rem 0.65rem;
+  font-weight: 600;
+}
+.meta [data-status="pending"] {
+  background: var(--secondary);
+}
+.meta [data-status="approved"] {
+  background: var(--primary);
+  color: var(--surface);
+}
+.modal {
+  margin: auto;
+  max-height: 90dvh;
+  width: min(29rem, 100% - 2rem);
+  padding: clamp(1.25rem, 4vw, 2rem);
+  color: var(--foreground);
+  background: var(--background);
+  border-top: 5px solid var(--secondary);
+}
+.modal::backdrop {
+  background: color-mix(in srgb, var(--foreground) 70%, transparent);
+}
+.modal p {
+  margin-bottom: 1.25rem;
+}
+.modal form {
+  justify-content: space-between;
+}
+@media (max-width: 64rem) {
+  .entry {
+    grid-template-columns: minmax(0, 1fr) 16rem;
+  }
+  .entry > .controls {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 42rem) {
+  .entry {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .filters a,
+  .controls button {
+    padding-inline: 0.65rem;
+  }
+}

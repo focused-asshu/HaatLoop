@@ -1,0 +1,40 @@
+# Phase 2 accounts and vendor applications
+
+Accounts are disabled by default. The four public pages still use demo listings. An application cannot publish stock or take orders.
+
+## Local rehearsal
+
+Use Node 24 and npm ci. Set `HAATLOOP_AUTH=local` in .env.local and run `npm run dev -- --hostname 127.0.0.1`. Visit [Create account](http://127.0.0.1:3000/account?mode=signup). Use fictional details and a unique test password of 10–128 characters. Keep the server bound to loopback. The host check alone cannot prevent access via a forwarding proxy. Local mode is disabled on Vercel.
+
+SQLite stores accounts, hashed passwords, session digests and applications in the ignored .haatloop/local.sqlite file. Local sessions expire after seven days. The local login attempt limit is five failures per email per 15 minutes. Signing out removes the current session.
+
+Go to My account → Apply as a vendor. Enter stall and market details, a six-digit PIN, a ten-digit Indian mobile number, one or both fulfilment methods and consent to review. A second login with the same account shows the saved status. Each account can apply once.
+
+## Review fictional applications
+
+Run these commands from the project root in PowerShell. The standalone review tool reads shell variables. Match the app's HAATLOOP_DB_PATH if you use a custom database.
+
+```powershell
+$env:HAATLOOP_AUTH = "local"
+npm run vendors:review -- list
+```
+
+Check the stall and market, then copy the owner ID. Replace OWNER_ID in either `npm run vendors:review -- approve OWNER_ID` or `npm run vendors:review -- reject OWNER_ID`. Only pending records can change. Refresh My account to see the decision. No listing goes live. Anyone with local database access can act as reviewer, so keep this workflow on a trusted development machine.
+
+Sign up a separate local staff account, then run `npm run vendors:review -- grant staff@example.invalid` with its actual email in the same local environment. Reload My account and select Review vendor applications. Use `revoke` instead of `grant` to remove access. Reviewers cannot act on their own submissions. Dashboard decisions record reviewer, time and outcome. Direct local CLI decisions bypass that dashboard log.
+
+## Hosted staging setup
+
+The HaatLoop project already has both migrations. Skip SQL installation on that project. The following setup applies to a fresh environment. Supabase flags the authenticated reviewer functions because they run with elevated privileges. Keep their explicit membership checks and restricted grants. Private tables intentionally have no client policies.
+
+1. In an isolated Supabase project apply both files in [migrations](../supabase/migrations) once in filename order. Enable email and password authentication and email confirmation, disable anonymous sign-ins and set the Site URL to the HTTPS staging account page. After confirmation, sign in again.
+2. Configure server environment variables from .env.example. Use `HAATLOOP_AUTH=supabase`, an HTTPS `SUPABASE_URL` and the project's `SUPABASE_PUBLISHABLE_KEY` beginning with sb_publishable_. No service key is needed. Restart the app. Local records are separate.
+3. With test identities verify confirmation delivery, session refresh, logout, duplicate submission and cross-account isolation. A trusted database operator grants access by inserting a verified staff account UUID into private.reviewers(user_id). Remove the row to revoke. Review through /admin and verify private.vendor_review_log. Reload the applicant's page to see the decision. Approval grants no listing permissions yet.
+
+Before taking real submissions, verify the hosted flow, implement recovery and reviewer operations, and agree on privacy notice, contact, retention and deletion procedures.
+
+## Verification
+
+With hosted staging configured, run `npm run test:hosted` to check that anonymous callers cannot read the application table or invoke reviewer reads. The check expects the default hosted Supabase domain and SQL permission errors. A missing endpoint or invalid key fails the check. It does not create accounts or submit decisions. Verify signed-in access separately.
+
+`npm run test:db` exercises in-memory SQLite and runs the migration in embedded PostgreSQL with simulated Supabase roles and identity claims. It does not contact a hosted project. `npm run test:e2e` uses a separate local database after a production build.

@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'"
+    />
+    <title>HaatLoop · Market pilot</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: auto;
+        max-width: 1100px;
+        background: #f7f4ea;
+        color: #164b35;
+        font: 16px/1.5 system-ui;
+        padding: 24px;
+      }
+      header,
+      .actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        border-bottom: 1px solid;
+        padding-bottom: 16px;
+      }
+      header strong {
+        font-size: 25px;
+        letter-spacing: -1px;
+      }
+      header span {
+        font-weight: 650;
+        background: #f6ba49;
+        padding: 5px 12px;
+      }
+      h1,
+      h2 {
+        font: normal clamp(36px, 5vw, 60px)/1.1 Georgia;
+        margin: 28px 0 12px;
+      }
+      h2 {
+        font-size: 30px;
+      }
+      p {
+        max-width: 78ch;
+        margin: 10px 0 18px;
+        color: #394c40;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr));
+        gap: 14px;
+      }
+      article {
+        background: #164b35;
+        color: #f7f4ea;
+        padding: 20px;
+        border-radius: 12px;
+      }
+      article strong {
+        font: 30px Georgia;
+        color: #ffce72;
+        display: block;
+        margin: 12px 0;
+        overflow-wrap: anywhere;
+      }
+      label,
+      button,
+      .import {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      input,
+      select,
+      button,
+      .import {
+        font-family: inherit;
+        min-height: 46px;
+        border: 1px solid #647d6a;
+        background: #fff;
+        color: #164b35;
+        padding: 10px;
+        border-radius: 5px;
+      }
+      input,
+      select {
+        width: 100%;
+        min-width: 0;
+        display: block;
+        font-size: 16px;
+        margin-top: 5px;
+      }
+      button,
+      .import {
+        cursor: pointer;
+        padding-inline: 16px;
+      }
+      button[type="submit"] {
+        color: white;
+        background: #164b35;
+      }
+      button:hover,
+      .import:hover {
+        background: #f6ba49;
+        color: #103627;
+      }
+      .actions {
+        justify-content: flex-start;
+        margin-top: 18px;
+      }
+      .scroll {
+        overflow: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        white-space: nowrap;
+      }
+      td,
+      th {
+        text-align: left;
+        padding: 10px;
+        border-bottom: 1px solid #abb7ac;
+      }
+      summary {
+        cursor: pointer;
+        padding: 12px 0;
+        font-weight: bold;
+      }
+      #status {
+        font-weight: 600;
+        color: #82331d;
+      }
+      small {
+        display: block;
+      }
+      footer {
+        border-top: 1px solid;
+        margin-top: 28px;
+      }
+      @media (max-width: 520px) {
+        body {
+          padding: 16px;
+        }
+        .grid {
+          gap: 10px;
+        }
+        article {
+          padding: 14px;
+        }
+        article strong {
+          font-size: 25px;
+          margin: 5px 0;
+        }
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <header><strong>HaatLoop.</strong><span>Internal · Offline</span></header>
+    <h1>Market pilot</h1>
+    <p>
+      Record one final outcome per reservation. Use anonymous codes like R1, V1
+      and B1. Keep names, phone numbers, addresses and consent records out of
+      this log.
+    </p>
+    <section id="summary" class="grid" aria-label="Results by method"></section>
+    <details>
+      <summary>How to read the results</summary>
+      <p>
+        Completion uses every recorded attempt. Repeat buyers have at least two
+        completed orders within that method. Sales include completed produce
+        value only. Contribution equals fees retained less variable costs across
+        all attempts, including failures. It excludes fixed costs. These figures
+        cannot establish waste prevented or additional vendor income.
+      </p>
+    </details>
+    <h2 id="heading">Record an outcome</h2>
+    <form id="entry">
+      <div class="grid">
+        <label
+          >Market date (IST)<input name="day" type="date" required
+        /></label>
+        <label
+          >Reservation code<input
+            name="ref"
+            placeholder="R1"
+            pattern="R[0-9]{1,7}"
+            required
+        /></label>
+        <label
+          >Vendor code<input
+            name="vendor"
+            placeholder="V1"
+            pattern="V[0-9]{1,7}"
+            required
+        /></label>
+        <label
+          >Buyer code<input
+            name="buyer"
+            placeholder="B1"
+            pattern="B[0-9]{1,7}"
+            required
+        /></label>
+        <label
+          >Method<select name="method">
+            <option>Pickup</option>
+            <option>Delivery</option>
+          </select></label
+        >
+        <label>Final outcome<select name="outcome"></select></label>
+        <label
+          >Produce sold (₹)<input
+            name="sale"
+            type="number"
+            min="0.01"
+            max="100000"
+            required
+            step="0.01"
+        /></label>
+        <label
+          >Fees retained (₹)<input
+            name="fees"
+            type="number"
+            min="0"
+            max="100000"
+            required
+            step="0.01"
+        /></label>
+        <label
+          >Variable costs (₹)<input
+            name="cost"
+            type="number"
+            min="0"
+            max="100000"
+            required
+            step="0.01"
+        /></label>
+      </div>
+      <p>
+        Include platform and delivery fees after refunds. Include transport,
+        support and failed-trip costs. Enter zero only if confirmed.
+      </p>
+      <div class="actions">
+        <button type="submit">Save outcome</button
+        ><button type="button" id="cancel" hidden>Cancel edit</button>
+      </div>
+    </form>
+    <p role="status" id="status"></p>
+    <h2>Reservation history</h2>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Ref</th>
+            <th>Vendor</th>
+            <th>Buyer</th>
+            <th>Method</th>
+            <th>Outcome</th>
+            <th>Sale</th>
+            <th>Fees</th>
+            <th>Cost</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <footer>
+      <div class="actions">
+        <button id="save">Export backup</button
+        ><button id="restore">Import backup</button
+        ><input type="file" accept=".json" hidden id="file" /><button
+          id="clear"
+        >
+          Clear local log
+        </button>
+      </div>
+      <p>
+        Stored unencrypted in this browser on this device. Export a private JSON
+        backup after each session. A different file path, browser or cleared
+        storage may hide or erase the log. Import merges new codes and rejects
+        conflicting records.
+      </p>
+    </footer>
+    <script>
+      const $ = (s) => document.querySelector(s),
+        form = $("#entry"),
+        fields = form.elements,
+        key = "haatloop-pilot-v1";
+      const money = (n) =>
+        (n / 100).toLocaleString("en-IN", {
+          style: "currency",
+          currency: "INR",
+        });
+      const methods = ["Pickup", "Delivery"],
+        amounts = ["sale", "fees", "cost"];
+      const outcomes = (m) => [
+        "Completed",
+        "Cancelled",
+        "Expired",
+        m === "Pickup" ? "No-show" : "Failed delivery",
+      ];
+      const today = () =>
+        new Date(Date.now() + 19800000).toISOString().slice(0, 10);
+      let rows = [],
+        editing = null,
+        locked = false;
+      function tell(message) {
+        $("#status").textContent = message;
+      }
+      function validate(x) {
+        const { day, ref, vendor, buyer, method, outcome, sale, fees, cost } =
+          x;
+        if (
+          !/^R\d{1,7}$/.test(ref) ||
+          !/^V\d{1,7}$/.test(vendor) ||
+          !/^B\d{1,7}$/.test(buyer) ||
+          ![day, ref, vendor, buyer].every((v) => typeof v === "string") ||
+          !/^\d{4}-\d{2}-\d{2}$/.test(day) ||
+          day > today() ||
+          new Date(day).toISOString().slice(0, 10) !== day ||
+          !methods.includes(method) ||
+          !outcomes(method).includes(outcome) ||
+          !amounts.every(
+            (k) => Number.isSafeInteger(x[k]) && x[k] >= 0 && x[k] <= 10000000,
+          ) ||
+          (outcome === "Completed") !== sale > 0
+        )
+          throw Error(
+            "Invalid entry. Check the codes, date, outcome and amounts.",
+          );
+        return { day, ref, vendor, buyer, method, outcome, sale, fees, cost };
+      }
+      function merge(items, base) {
+        if (!Array.isArray(items)) throw Error("Expected a JSON list.");
+        const map = new Map(base.map((r) => [r.ref, r]));
+        for (const item of items) {
+          const row = validate(item),
+            old = map.get(row.ref);
+          if (old && JSON.stringify(old) !== JSON.stringify(row))
+            throw Error(
+              "Conflicting reservation " + row.ref + ". Nothing imported.",
+            );
+          map.set(row.ref, row);
+        }
+        return [...map.values()];
+      }
+      function render() {
+        $("#summary").replaceChildren();
+        for (const method of methods) {
+          const all = rows.filter((r) => r.method === method),
+            done = all.filter((r) => r.outcome === "Completed"),
+            count = new Map();
+          for (const r of done)
+            count.set(r.buyer, (count.get(r.buyer) || 0) + 1);
+          const tile = document.createElement("article"),
+            big = document.createElement("strong"),
+            info = document.createElement("small");
+          big.textContent = all.length
+            ? done.length + " / " + all.length + " completed"
+            : "No entries yet";
+          info.textContent = all.length
+            ? money(all.reduce((a, r) => a + r.sale, 0)) +
+              " sales · " +
+              money(all.reduce((a, r) => a + r.fees - r.cost, 0)) +
+              " contribution · " +
+              [...count.values()].filter((n) => n > 1).length +
+              " repeat buyers"
+            : "Waiting for recorded outcomes";
+          tile.append(method, big, info);
+          $("#summary").append(tile);
+        }
+        $("tbody").replaceChildren();
+        for (const r of [...rows].reverse()) {
+          const tr = $("tbody").insertRow();
+          for (const v of [
+            r.day,
+            r.ref,
+            r.vendor,
+            r.buyer,
+            r.method,
+            r.outcome,
+            ...amounts.map((k) => money(r[k])),
+          ])
+            tr.insertCell().textContent = v;
+          const edit = document.createElement("button");
+          edit.textContent = "Edit " + r.ref;
+          edit.onclick = () => {
+            reset();
+            editing = r.ref;
+            fields.method.value = r.method;
+            options();
+            for (const k in r)
+              fields[k].value = amounts.includes(k) ? r[k] / 100 : r[k];
+            saleState();
+            fields.ref.readOnly = true;
+            $("#heading").textContent = "Edit " + r.ref;
+            $("#cancel").hidden = false;
+            fields.day.focus();
+          };
+          const cell = tr.insertCell();
+          cell.append(edit);
+          const remove = document.createElement("button");
+          remove.textContent = "Remove " + r.ref;
+          remove.onclick = () => {
+            if (confirm("Remove " + r.ref + " from this log?")) {
+              try {
+                commit(rows.filter((row) => row.ref !== r.ref));
+                tell("Removed " + r.ref);
+              } catch (err) {
+                tell(err.message);
+              }
+            }
+          };
+          cell.append(remove);
+        }
+      }
+      function saleState() {
+        fields.sale.readOnly = fields.outcome.value !== "Completed";
+        if (fields.sale.readOnly) fields.sale.value = 0;
+        else if (fields.sale.value === "0") fields.sale.value = "";
+        fields.sale.min = fields.sale.readOnly ? "0" : "0.01";
+      }
+      function options() {
+        fields.outcome.replaceChildren(
+          ...outcomes(fields.method.value).map((v) => new Option(v, v)),
+        );
+        saleState();
+      }
+      function reset() {
+        editing = null;
+        form.reset();
+        fields.ref.readOnly = false;
+        fields.day.value = fields.day.max = today();
+        options();
+        $("#cancel").hidden = true;
+        $("#heading").textContent = "Record an outcome";
+      }
+      function commit(next) {
+        if (locked) throw Error("Storage unavailable. No changes saved.");
+        if (
+          JSON.stringify(
+            merge(JSON.parse(localStorage.getItem(key) || "[]"), []),
+          ) !== JSON.stringify(rows)
+        )
+          throw Error("This log changed in another tab. Reload before saving.");
+        localStorage.setItem(key, JSON.stringify(next));
+        rows = next;
+        reset();
+        render();
+      }
+      fields.method.onchange = options;
+      fields.outcome.onchange = saleState;
+      $("#cancel").onclick = reset;
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        try {
+          const row = Object.fromEntries(new FormData(form));
+          for (const k of amounts) row[k] = Math.round(Number(row[k]) * 100);
+          if (!editing && rows.some((r) => r.ref === row.ref))
+            throw Error("Code already used. Edit the existing entry.");
+          const value = validate(row);
+          commit(
+            editing
+              ? rows.map((r) => (r.ref === editing ? value : r))
+              : [...rows, value],
+          );
+          tell("Saved " + value.ref + " on this device.");
+        } catch (err) {
+          tell(err.message);
+        }
+      };
+      $("#save").onclick = () => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(
+          new Blob([JSON.stringify(rows)], { type: "application/json" }),
+        );
+        a.download = "haatloop-pilot-" + today() + ".json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      };
+      $("#restore").onclick = () => $("#file").click();
+      $("#file").onchange = async (e) => {
+        try {
+          const file = e.target.files[0];
+          if (!file) return;
+          const data = JSON.parse(await file.text());
+          commit(merge(data, rows));
+          tell("Backup merged. " + rows.length + " entries.");
+        } catch (err) {
+          tell(err.message);
+        } finally {
+          e.target.value = "";
+        }
+      };
+      $("#clear").onclick = () => {
+        if (
+          confirm("Erase every outcome on this device? Export first if needed.")
+        ) {
+          try {
+            commit([]);
+            tell("Local log cleared.");
+          } catch (err) {
+            tell(err.message);
+          }
+        }
+      };
+      try {
+        rows = merge(JSON.parse(localStorage.getItem(key) || "[]"), []);
+      } catch {
+        locked = true;
+        tell(
+          "Unable to read saved entries. Storage is locked to protect existing data.",
+        );
+      }
+      reset();
+      render();
+    </script>
+  </body>
+</html>

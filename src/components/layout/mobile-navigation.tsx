@@ -69,6 +69,15 @@ export function MobileNavigation({
             <span aria-hidden="true">→</span>
           </Link>
         ))}
+        <Link
+          prefetch={false}
+          href="/account"
+          onClick={close}
+          aria-current={currentPath === "/account" ? "page" : undefined}
+        >
+          <span aria-hidden="true">05</span>My account
+          <span aria-hidden="true">→</span>
+        </Link>
         <p>Early concept. Real orders aren’t available.</p>
       </nav>
     </div>

@@ -1,4 +1,12 @@
-# Project status — Pickup and home delivery preview
+# Project status — Phase 2
+
+Local reviewers can list pending stalls and record one approval or rejection per application. Applicants can see the result after refreshing. The /admin dashboard supports filtering and confirmed decisions. Hosted email verification, appeals and listing permissions remain future work.
+
+[Accounts and vendor onboarding](ACCOUNTS.md) support local sign-up, sign-in, sign-out and private application status. Applicants can choose pickup, home delivery or both. Both migrations are applied to HaatLoop Supabase. Anonymous API denials and transactional role checks passed on the hosted project. Vercel Preview has the connection settings. Real email confirmation and reviewer enrolment are pending. Inventory is still illustrative.
+
+## Pickup and home delivery preview
+
+The [field kit](PILOT.md) is ready for rehearsal. The [offline log](../tools/pilot.html) records final outcomes by method. Run `node scripts/check-pilot.mjs` to verify it with fictional records in an isolated Chromium session. The log runs separately from the app.
 
 The public concept now covers India. All eight examples include stall pickup and home delivery. Visitors can compare sample times and fees and sort by estimated delivery start. No address collection, payment, reservation or dispatch is enabled. The [roadmap](ROADMAP.md) sets out validation and proposed implementation for both methods.
 

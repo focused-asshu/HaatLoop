@@ -25,9 +25,10 @@ export function SiteHeader({ currentPath = "/" }: { currentPath?: string }) {
         <Link
           prefetch={false}
           className="button header-cta"
-          href="/marketplace"
+          href="/account"
+          aria-current={currentPath === "/account" ? "page" : undefined}
         >
-          Explore the preview <span aria-hidden="true">→</span>
+          My account <span aria-hidden="true">→</span>
         </Link>
         <MobileNavigation currentPath={currentPath} />
       </div>
