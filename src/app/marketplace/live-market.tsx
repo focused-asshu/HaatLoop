@@ -16,6 +16,23 @@ const categories = {
   other: "Other",
 };
 
+function cityName(item: LiveListing) {
+  return [item.city, item.state].map((part) => part.trim()).join(", ");
+}
+
+function placeKey(name: string) {
+  return name.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+function places(names: string[]) {
+  const unique = new Map<string, string>();
+  for (const name of names) {
+    const key = placeKey(name);
+    if (key && !unique.has(key)) unique.set(key, name.trim());
+  }
+  return [...unique].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+}
+
 export function LiveMarket({ items }: { items: LiveListing[] }) {
   const cart = useBasket();
   const [notice, setNotice] = useState<{ id: string; message: string } | null>(
@@ -24,9 +41,17 @@ export function LiveMarket({ items }: { items: LiveListing[] }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [method, setMethod] = useState("all");
+  const [city, setCity] = useState("");
+  const [market, setMarket] = useState("");
+  const cities = places(items.map(cityName));
+  const local = city
+    ? items.filter((item) => placeKey(cityName(item)) === city)
+    : items;
+  const markets = places(local.map((item) => item.market));
   const search = useRef<HTMLInputElement>(null);
   const terms = query.toLowerCase().trim().split(/\s+/);
-  const results = items.filter((item) => {
+  const results = local.filter((item) => {
+    if (market && placeKey(item.market) !== market) return false;
     if (category !== "all" && item.category !== category) return false;
     if (
       (method === "pickup" && !item.pickup) ||
@@ -49,6 +74,8 @@ export function LiveMarket({ items }: { items: LiveListing[] }) {
     setQuery("");
     setCategory("all");
     setMethod("all");
+    setCity("");
+    setMarket("");
     search.current?.focus();
   }
   return (
@@ -70,6 +97,37 @@ export function LiveMarket({ items }: { items: LiveListing[] }) {
             <span>One stall per order · Pay at handoff</span>
           </div>
           <div className="search-sort">
+            <label>
+              Stall city
+              <select
+                value={city}
+                onChange={(event) => {
+                  setCity(event.target.value);
+                  setMarket("");
+                }}
+              >
+                <option value="">All cities</option>
+                {cities.map(([key, name]) => (
+                  <option key={key} value={key}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Local market
+              <select
+                value={market}
+                onChange={(event) => setMarket(event.target.value)}
+              >
+                <option value="">All markets</option>
+                {markets.map(([key, name]) => (
+                  <option key={key} value={key}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
             <label>
               Search produce, stalls or places
               <input
@@ -165,6 +223,14 @@ export function LiveMarket({ items }: { items: LiveListing[] }) {
                       <strong>Hours</strong> {item.hours || "Not provided"}
                     </p>
                     {item.description && <p>{item.description}</p>}
+                    <a
+                      className={styles.mapLink}
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([item.market, item.city, item.state, "India"].join(", "))}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Find market on Google Maps ↗
+                    </a>
                     {item.pickup && (
                       <p>
                         <strong>Pickup at {item.stall_name}</strong>

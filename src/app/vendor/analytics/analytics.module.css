@@ -1,0 +1,78 @@
+.page {
+  display: grid;
+  gap: 1.25rem;
+  padding-block: 2rem 5rem;
+  color: var(--primary);
+  overflow-wrap: anywhere;
+}
+.page a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: underline;
+  width: fit-content;
+}
+.page header,
+.page section,
+.stats > div {
+  border-radius: 22px;
+  padding: clamp(1rem, 3vw, 2rem);
+  background: var(--surface);
+}
+.page header {
+  background: var(--primary);
+  color: var(--background);
+  --focus-ring: var(--secondary);
+}
+.page h1 {
+  font-size: clamp(2.25rem, 5vw, 4rem);
+  margin-block: 0.6rem 1rem;
+}
+.page nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.page nav a {
+  border-radius: 99px;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid;
+  text-decoration: none;
+}
+.page a[aria-current] {
+  background: var(--secondary);
+  color: var(--primary);
+}
+.stats,
+.columns {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+.columns {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+}
+.page h2,
+.stats dd {
+  font-size: clamp(1.35rem, 2.3vw, 2rem);
+}
+.page dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.page dl {
+  margin: 0;
+}
+.page section dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: space-between;
+  padding-block: 0.85rem;
+  border-bottom: 1px solid #164b3526;
+}
+.page meter {
+  width: 100%;
+}

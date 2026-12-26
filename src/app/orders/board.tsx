@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { pay } from "./pay";
+import { paymentsEnabled } from "@/lib/payment";
 import { Produce } from "@/components/brand/produce";
 import { myCases, openDispute } from "@/lib/accounts/operations";
 import { SiteShell } from "@/components/layout/site-shell";
@@ -7,6 +9,8 @@ import type { Order } from "@/lib/accounts/order-model";
 import { formatINR } from "@/lib/currency";
 import { ClearCart } from "../cart/clear";
 import s from "./board.module.css";
+import { deliveryGuidance, dispatchStages, dispatchStage } from "./delivery";
+import { DeliveryRefresh } from "./delivery-refresh";
 type Query = Record<string, string | string[] | undefined>;
 export type Props = { searchParams: Promise<Query> };
 const names = {
@@ -53,8 +57,8 @@ function pickupGuidance(order: Order, vendor: boolean) {
         : "Your time is confirmed. Refresh this page and wait for the stall to mark your order ready before heading out.";
     case "ready":
       return vendor
-        ? `Match the buyer’s order number to ${reference}. Check the items together and collect payment before completing the order.`
-        : `Show order ${reference} at ${order.stall_name}. Check your items and pay the stall directly.`;
+        ? `Match the buyer’s order number to ${reference}. Check the items and payment status together.`
+        : `Show order ${reference} at ${order.stall_name}. Check your items and payment status before leaving.`;
     default:
       return null;
   }
@@ -113,16 +117,26 @@ export async function OrderBoard({
     vendor && (query.method === "delivery" || query.method === "pickup")
       ? query.method
       : "all";
+  const stage = method === "delivery" ? dispatchStage(query.stage) : undefined;
+  const deliveries = open.filter((o) => o.method === "delivery");
+  const now = new Date().getTime();
   const list = history
     ? orders.filter((o) => !open.includes(o))
     : vendor
       ? open
           .filter((o) => method === "all" || o.method === method)
+          .filter((o) => !stage || o.status === stage)
           .sort((a, b) => Date.parse(a.slot) - Date.parse(b.slot))
       : open;
   return (
     <SiteShell currentPath={path}>
       <div className={s.board}>
+        {query.payment === "check" && (
+          <p role="alert">
+            Payment could not be verified. Check the order again before paying
+            or collecting money. Report an issue if this persists.
+          </p>
+        )}
         <header className={s.intro}>
           <p className="eyebrow">
             {vendor ? "Vendor dashboard" : "Your account"}
@@ -130,7 +144,7 @@ export async function OrderBoard({
           <h1>{vendor ? "Stall orders" : "My orders"}</h1>
           <p>
             {vendor
-              ? "Check the requested time before accepting. Collect payment at handoff."
+              ? "Check the requested time before accepting. Verify payment at handoff."
               : "Times are requests until the stall confirms. Pay at pickup or delivery."}
           </p>
           <div className={s.row}>
@@ -149,13 +163,19 @@ export async function OrderBoard({
                   ? path + "?view=history"
                   : method === "all"
                     ? path
-                    : path + "?method=" + method
+                    : path +
+                      "?method=" +
+                      method +
+                      (stage ? "&stage=" + stage : "")
               }
               className="text-link"
             >
               Refresh status
             </a>
           </div>
+          {!history && method !== "pickup" && deliveries.length > 0 && (
+            <DeliveryRefresh />
+          )}
         </header>
         {query.case === "saved" && <p role="status">Issue sent for review.</p>}
         {query.case === "failed" && (
@@ -216,6 +236,29 @@ export async function OrderBoard({
                 </Link>
               ))}
             </div>
+            {method === "delivery" && deliveries.length > 0 && (
+              <>
+                <p className="eyebrow">Dispatch queue</p>
+                <div className={s.row} role="group" aria-label="Delivery stage">
+                  <Link
+                    href={path + "?method=delivery"}
+                    aria-current={!stage ? "page" : undefined}
+                  >
+                    All deliveries
+                  </Link>
+                  {dispatchStages.map(([key, label]) => (
+                    <Link
+                      key={key}
+                      href={path + "?method=delivery&stage=" + key}
+                      aria-current={stage === key ? "page" : undefined}
+                    >
+                      {label} (
+                      {deliveries.filter((o) => o.status === key).length})
+                    </Link>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
         )}
         {!list.length && (
@@ -226,9 +269,11 @@ export async function OrderBoard({
             <h2>
               {history
                 ? "No past orders yet."
-                : method === "all"
-                  ? "No active orders."
-                  : "No " + method + " orders."}
+                : stage
+                  ? "No deliveries at this stage."
+                  : method === "all"
+                    ? "No active orders."
+                    : "No " + method + " orders."}
             </h2>
             <Link className="button" href={vendor ? "/vendor" : "/marketplace"}>
               {vendor ? "View stock" : "Find produce"}
@@ -304,8 +349,12 @@ export async function OrderBoard({
                     {time.format(new Date(o.slot))} IST
                   </time>
                   <p>{pickup ? o.market + ", " + o.city : o.address}</p>
-                  {pickup && !history && (
-                    <p className={s.hold}>{pickupGuidance(o, vendor)}</p>
+                  {!history && (
+                    <p className={s.hold}>
+                      {pickup
+                        ? pickupGuidance(o, vendor)
+                        : deliveryGuidance(o, vendor, now)}
+                    </p>
                   )}
                   {vendor && !history && (
                     <a className="text-link" href={"tel:+91" + o.phone}>
@@ -333,7 +382,40 @@ export async function OrderBoard({
                   </div>
                 </div>
               </div>
-              <div className={s.row}>{controls(o, vendor)}</div>
+              {o.payment_state === "paid" ? (
+                <strong>Paid online · No payment due</strong>
+              ) : o.payment_state === "processing" ? (
+                <p role="status">
+                  Online payment pending. Do not pay or collect cash until
+                  resolved.
+                </p>
+              ) : null}
+              <div className={s.row}>
+                {paymentsEnabled() &&
+                  ["ready", "dispatched"].includes(o.status) &&
+                  o.total_paise >= 100 &&
+                  (o.payment_state === "processing" ||
+                    (!vendor &&
+                      o.payment_state === "offline" &&
+                      !o.payment_link_id)) && (
+                    <form action={pay}>
+                      <input type="hidden" name="id" value={o.id} />
+                      <input
+                        type="hidden"
+                        name="vendor"
+                        value={vendor ? "yes" : "no"}
+                      />
+                      <button className="button">
+                        {o.payment_state === "processing"
+                          ? vendor
+                            ? "Check payment"
+                            : "Check or resume payment"
+                          : "Pay online with Razorpay"}
+                      </button>
+                    </form>
+                  )}
+                {o.payment_state !== "processing" && controls(o, vendor)}
+              </div>
               {issues?.map((d) => (
                 <section className={s.issue} key={d.id}>
                   <strong>Issue · {d.status}</strong>

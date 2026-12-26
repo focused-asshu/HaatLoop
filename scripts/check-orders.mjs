@@ -123,6 +123,22 @@ try {
     await db.exec(
       change(order.id, method === "pickup" ? "ready" : "dispatched"),
     );
+    if (method === "pickup") {
+      await denied(
+        `update orders set payment_state='paid' where id='${order.id}'`,
+      );
+      await db.exec(
+        `reset role; update orders set payment_state='processing' where id='${order.id}'`,
+      );
+      await as(1);
+      await assert.rejects(db.exec(change(order.id, "completed")), {
+        code: "23514",
+      });
+      await db.exec(
+        `reset role; update orders set payment_state='paid',payment_link_id='plink_Test' where id='${order.id}'`,
+      );
+      await as(1);
+    }
     await db.exec(change(order.id, "completed"));
   }
   assert.deepEqual(await stock(), { quantity: 2, held_quantity: 0 });

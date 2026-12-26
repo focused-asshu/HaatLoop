@@ -16,6 +16,8 @@ export type OrderStatus =
   | "cancelled"
   | "rejected";
 export type Order = Omit<OrderInput, "items"> & {
+  payment_state?: "offline" | "processing" | "paid";
+  payment_link_id?: string | null;
   id: string;
   buyer_id: string;
   owner_id: string;

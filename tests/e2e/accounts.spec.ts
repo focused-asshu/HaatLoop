@@ -299,6 +299,10 @@ test("buyer account, private application and sign out", async ({
     await page.goto("/vendor/orders");
     await expect(main).toContainText("₹42.50");
     await check(method + "-request");
+    if (method === "delivery") {
+      await page.goto("/vendor/orders?method=delivery&stage=pending");
+      await expect(main).toContainText("To confirm (1)");
+    }
     await button("Accept order").click();
     await button(
       method === "pickup" ? "Mark ready for pickup" : "Mark out for delivery",
@@ -318,6 +322,11 @@ test("buyer account, private application and sign out", async ({
       "Completed",
     );
   }
+  await page.goto("/vendor/analytics?days=7");
+  await expect(main).toContainText("Stall performance");
+  await expect(main).toContainText("₹85");
+  await check("analytics");
+  await page.goto("/vendor/orders");
   const reason = "Pickup quantity did not match the receipt";
   const issue = shopper
     .getByRole("article")

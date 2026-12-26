@@ -1,6 +1,8 @@
 # Project status — Phase 2
 
-Signed-in buyers can request pickup or home delivery for published stock from one stall. The vendor confirms the requested time and updates the order through handoff. Payment happens in person. See [order operations](ACCOUNTS.md#orders).
+Signed-in buyers can request pickup or home delivery for published stock from one stall. The vendor confirms the requested time and updates the order through handoff. Payment happens in person by default. See [order operations](ACCOUNTS.md#orders).
+
+Phase 3 adds city and market filters for loaded live listings, map searches, delivery queues and one-minute status updates. Approved vendors can review completed order values and top products for 7, 30 or 90 days across up to 500 recent orders. [Razorpay setup](PAYMENTS.md) requires merchant configuration and testing before activation.
 
 Unconfirmed orders expire after 30 minutes. In-app notifications, cancellation before readiness or dispatch, and dispute reporting are available. Reviewers can monitor order totals by status, decide disputes and review applications at /admin. Approved vendors can open /vendor from their account to manage private stock. Approved vendors can manage stall details and opt individual products into the marketplace. Prices, photos and stock appear for active items at open stalls. Custom SMTP and password recovery are deferred.
 

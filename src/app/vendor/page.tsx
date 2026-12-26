@@ -28,6 +28,12 @@ export default async function VendorPage({
             {state.local && " · Local testing only"}
           </p>
           <nav aria-label="Stall tools">
+            <Link href="/vendor/analytics">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M3 21h18M6 17v-5m6 5V4m6 13V8" />
+              </svg>
+              Analytics
+            </Link>
             <Link href="/vendor/profile">
               <svg aria-hidden="true" viewBox="0 0 24 24">
                 <path d="M2 10l2-7h16l2 7a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0ZM4 13v8h16v-8M10 21v-5h4v5" />

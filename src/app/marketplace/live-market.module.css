@@ -30,10 +30,17 @@
   background: var(--background);
   border-left: 3px solid var(--secondary);
 }
+.mapLink,
 .notice a {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
+}
+.mapLink {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  font-weight: 600;
 }
 @media (prefers-reduced-motion: no-preference) {
   .grid details[open] p {
