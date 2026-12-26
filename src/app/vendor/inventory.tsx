@@ -16,7 +16,7 @@ import styles from "./inventory.module.css";
 const rupees = new Intl.NumberFormat("en-IN", {
   style: "currency",
   currency: "INR",
-  minimumFractionDigits: 0,
+  minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
 const filters = ["All", "In stock", "Out of stock", "Paused"] as const;
@@ -73,6 +73,9 @@ export function Inventory({
   const title = useId();
   const selected = editor && editor.mode !== "add" ? editor.item : null;
   const removing = editor?.mode === "remove";
+  const published = items.filter(
+    (item) => item.published && stock(item) === "In stock",
+  ).length;
   const visible = items.filter(
     (item) => filter === "All" || stock(item) === filter,
   );
@@ -86,13 +89,27 @@ export function Inventory({
         <div>
           <h1>Inventory</h1>
           <p>
-            Choose which items to publish. Buyers see active, in-stock items
-            only while your stall is open.
+            {items.length ? (
+              <>
+                <strong>
+                  {published} of {items.length}
+                </strong>{" "}
+                {items.length === 1 ? "item" : "items"} ready to show when your
+                stall is open.
+              </>
+            ) : (
+              "Set prices, track quantities and choose what to publish."
+            )}
           </p>
         </div>
         <button className="button" onClick={() => open({ mode: "add" })}>
           <span aria-hidden="true">+</span> Add item
         </button>
+        <div className={styles.harvest} aria-hidden="true">
+          <Produce kind="greens" />
+          <Produce kind="tomato" />
+          <Produce kind="lemon" />
+        </div>
       </div>
       {(result === "saved" || result === "removed") && (
         <p role="status" className={styles.notice}>
@@ -146,8 +163,8 @@ export function Inventory({
         )}
         {visible.map((item) => (
           <article className={styles.entry} key={item.id}>
-            <div>
-              {item.photo && (
+            <div className={styles.product}>
+              {item.photo ? (
                 <Image
                   className={styles.thumbnail}
                   src={item.photo}
@@ -156,15 +173,31 @@ export function Inventory({
                   height={76}
                   unoptimized
                 />
+              ) : (
+                <div className={styles.placeholder}>
+                  <Produce
+                    kind={
+                      item.category === "fruit"
+                        ? "lemon"
+                        : item.category === "herbs"
+                          ? "greens"
+                          : item.category === "vegetables"
+                            ? "tomato"
+                            : "potato"
+                    }
+                  />
+                </div>
               )}
-              <span className={styles.tag} data-stock={stock(item)}>
-                {stock(item)}
-              </span>
-              <h2>{item.name}</h2>
-              <small>
-                {categories[item.category]} ·{" "}
-                {item.published ? "Publication enabled" : "Private"}
-              </small>
+              <div>
+                <span className={styles.tag} data-stock={stock(item)}>
+                  {stock(item)}
+                </span>
+                <h2>{item.name}</h2>
+                <small>
+                  {categories[item.category]} ·{" "}
+                  {item.published ? "Publication enabled" : "Private"}
+                </small>
+              </div>
             </div>
             <div>
               <p className="eyebrow">Quantity</p>

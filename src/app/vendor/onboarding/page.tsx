@@ -8,6 +8,7 @@ import {
 } from "@/app/account/account-shell";
 import styles from "@/app/account/account.module.css";
 import { ApplicationForm } from "./application-form";
+import vendor from "../profile/profile.module.css";
 
 export const metadata = {
   title: "Vendor application",
@@ -39,7 +40,7 @@ export default async function VendorOnboardingPage() {
               Manage inventory
             </Link>
           )}
-          <dl className={styles.summary}>
+          <dl className={`${styles.summary} ${vendor.summary}`}>
             <div>
               <dt>Market</dt>
               <dd>{application.market}</dd>

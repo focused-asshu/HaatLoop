@@ -2,6 +2,7 @@
 import { useActionState, useState } from "react";
 import { apply } from "@/lib/accounts/actions";
 import styles from "@/app/account/account.module.css";
+import vendor from "../profile/profile.module.css";
 
 const fields = [
   ["stallName", "Stall name", "organization"],
@@ -31,7 +32,7 @@ export function ApplicationForm() {
     );
   }
   return (
-    <form className={styles.form} action={action}>
+    <form className={`${styles.form} ${vendor.form}`} action={action}>
       <div className={styles.fields}>
         {fields.map(([name, label, autocomplete]) => {
           const phone = name === "phone",

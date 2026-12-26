@@ -39,9 +39,11 @@
   font-size: 0.9rem;
 }
 .panel {
+  border-radius: 22px;
+  box-shadow: 0 12px 40px #164b350c;
   min-width: 0;
-  border: 1px solid var(--border);
-  border-top: 6px solid var(--primary);
+  border: 1px solid #164b3533;
+  border-top: 5px solid var(--primary);
   padding: clamp(1rem, 3.2vw, 2.5rem);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -82,6 +84,7 @@
   font-weight: 600;
 }
 .field input {
+  border-radius: 10px;
   width: 100%;
   min-width: 0;
   border: 1px solid var(--border);
@@ -98,6 +101,7 @@
   display: flex;
 }
 .password button {
+  border-radius: 0 10px 10px 0;
   flex: none;
   white-space: nowrap;
   background: var(--elevated);
@@ -173,6 +177,7 @@
   font-weight: 600;
 }
 .status {
+  border-radius: 20px;
   justify-self: start;
   background: var(--secondary);
   padding: 0.35rem 0.75rem;
@@ -194,6 +199,66 @@
 .summary dd {
   margin: 0;
   font-weight: 600;
+}
+.password input {
+  border-radius: 10px 0 0 10px;
+}
+.quick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
+.quick a {
+  justify-self: stretch;
+  justify-content: space-between;
+  color: var(--primary);
+  background: #edf3e9;
+  padding: 0.75rem;
+  border-radius: 12px;
+  text-decoration: none;
+  gap: 0.25rem;
+}
+.quick a:first-child {
+  grid-column: 1/-1;
+}
+.quick a:after {
+  content: "→";
+  font-size: 1rem;
+}
+.quick a:hover {
+  background: #dcead8;
+}
+.panel input:focus-visible {
+  outline-offset: 2px;
+  background: white;
+}
+.feedback,
+.notice {
+  border-radius: 10px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .panel {
+    animation: panel-in 0.45s ease-out;
+  }
+  .quick a,
+  .field input {
+    transition: background 0.2s ease;
+  }
+  .art svg {
+    animation: panel-in 0.5s backwards;
+  }
+  .art svg:nth-child(2) {
+    animation-delay: 0.09s;
+  }
+  .art svg:nth-child(3) {
+    animation-delay: 0.18s;
+  }
+}
+@keyframes panel-in {
+  from {
+    translate: 0 12px;
+    opacity: 0.4;
+  }
 }
 @media (max-width: 800px) {
   .layout {

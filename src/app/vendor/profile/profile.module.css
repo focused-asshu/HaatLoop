@@ -9,3 +9,56 @@
   font: inherit;
   font-size: 1rem;
 }
+.location {
+  font-size: 0.95rem;
+  padding: 1rem 1.2rem;
+  border-radius: 14px;
+  background: var(--elevated);
+}
+.card.card {
+  border-radius: 22px;
+  box-shadow: 0 12px 36px #164b350c;
+}
+.card input,
+.card textarea {
+  border-radius: 10px;
+}
+.card fieldset label,
+.form fieldset label {
+  min-height: 48px;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid #164b3550;
+  border-radius: 12px;
+}
+.card fieldset label:has(:checked),
+.form fieldset label:has(:checked) {
+  background: #e5efdf;
+  border-color: var(--primary);
+}
+.form input:not([type="checkbox"]) {
+  border-radius: 10px;
+}
+.summary.summary > div {
+  padding-block: 0.75rem;
+  margin-bottom: 0;
+  border-top: 1px solid var(--elevated);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card,
+  .form,
+  .summary {
+    animation: rise 0.36s ease-out;
+  }
+  .card fieldset label,
+  .form fieldset label {
+    transition:
+      background-color 0.22s,
+      border-color 0.22s;
+  }
+}
+@keyframes rise {
+  from {
+    translate: 0 10px;
+    opacity: 0.2;
+  }
+}

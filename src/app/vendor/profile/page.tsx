@@ -5,6 +5,7 @@ import { Produce } from "@/components/brand/produce";
 import { profileState } from "@/lib/accounts/profile";
 import styles from "@/app/account/account.module.css";
 import { ProfileForm } from "./profile-form";
+import fields from "./profile.module.css";
 
 export const metadata = {
   title: "Stall profile",
@@ -31,7 +32,7 @@ export default async function ProfilePage() {
           <p>
             {stall.market}, {stall.city}, {stall.state}
           </p>
-          <p className={styles.notice}>
+          <p className={fields.location}>
             Your stall name and location come from your approved application.
             Buyers can see them alongside your published produce.
           </p>
@@ -41,7 +42,7 @@ export default async function ProfilePage() {
             </Link>
           </div>
         </div>
-        <div className={styles.panel}>
+        <div className={`${styles.panel} ${fields.card}`}>
           <h2>Stall details</h2>
           <ProfileForm initial={stall.profile} />
         </div>

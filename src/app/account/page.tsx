@@ -49,10 +49,10 @@ export default async function AccountPage({
       >
         <p className="eyebrow">Signed in as</p>
         <p className={styles.email}>{user.email}</p>
-        <Link href="/notifications" className="text-link">
-          Notifications{unread ? " (" + unread + " unread)" : ""}
-        </Link>
-        <div className={styles.links}>
+        <div className={styles.quick}>
+          <Link href="/notifications" className="text-link">
+            Notifications{unread ? " (" + unread + " unread)" : ""}
+          </Link>
           <Link href="/orders" className="text-link">
             My orders
           </Link>

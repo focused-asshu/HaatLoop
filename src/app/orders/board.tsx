@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { Produce } from "@/components/brand/produce";
 import { myCases, openDispute } from "@/lib/accounts/operations";
 import { SiteShell } from "@/components/layout/site-shell";
 import { orderList, changeOrder } from "@/lib/accounts/orders";
-import type { Order, OrderStatus } from "@/lib/accounts/order-model";
+import type { Order } from "@/lib/accounts/order-model";
 import { formatINR } from "@/lib/currency";
 import { ClearCart } from "../cart/clear";
 import s from "./board.module.css";
@@ -31,6 +32,14 @@ const time = new Intl.DateTimeFormat("en-IN", {
   timeStyle: "short",
   timeZone: "Asia/Kolkata",
 });
+const symbols = {
+  pending: "M12 7v5l3 2 M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0",
+  accepted: "M5 4h14v17H5z M9 2v4m6-4v4M8 13l3 3 5-6",
+  ready: "M2 10h20l-3 10H5z M6 10l4-7m8 7-4-7M9 14v2m6-2v2",
+  dispatched:
+    "M2 6h12v11H8m-4 0H2V6m12 3h4l4 5v3h-2m-4 0h-2 M8 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0m12 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
+  completed: "M4 12l5 5L20 6",
+};
 function controls(order: Order, vendor: boolean) {
   const choices: (keyof typeof actions)[] = [];
   if (order.status === "pending") {
@@ -73,8 +82,7 @@ export async function OrderBoard({
   vendor: boolean;
   query: Query;
 }) {
-  const orders = await orderList(vendor);
-  const cases = await myCases();
+  const [orders, cases] = await Promise.all([orderList(vendor), myCases()]);
   const placed = !vendor && orders.find((o) => o.id === query.placed);
   const path = vendor ? "/vendor/orders" : "/orders";
   const open = orders.filter(
@@ -86,32 +94,34 @@ export async function OrderBoard({
   return (
     <SiteShell currentPath={path}>
       <div className={s.board}>
-        <p className="eyebrow">
-          {vendor ? "Vendor dashboard" : "Your account"}
-        </p>
-        <h1>{vendor ? "Stall orders" : "My orders"}</h1>
-        <p>
-          {vendor
-            ? "Check the requested time before accepting. Collect payment at handoff."
-            : "Times are requests until the stall confirms. Pay at pickup or delivery."}
-        </p>
-        <div className={s.row}>
-          <Link
-            href={vendor ? "/vendor" : "/marketplace"}
-            className="text-link"
-          >
-            {vendor ? "Manage inventory" : "Browse marketplace"}
-          </Link>
-          <Link className="text-link" href="/notifications">
-            Notifications
-          </Link>
-          <a
-            href={history ? path + "?view=history" : path}
-            className="text-link"
-          >
-            Refresh status
-          </a>
-        </div>
+        <header className={s.intro}>
+          <p className="eyebrow">
+            {vendor ? "Vendor dashboard" : "Your account"}
+          </p>
+          <h1>{vendor ? "Stall orders" : "My orders"}</h1>
+          <p>
+            {vendor
+              ? "Check the requested time before accepting. Collect payment at handoff."
+              : "Times are requests until the stall confirms. Pay at pickup or delivery."}
+          </p>
+          <div className={s.row}>
+            <Link
+              href={vendor ? "/vendor" : "/marketplace"}
+              className="text-link"
+            >
+              {vendor ? "Manage inventory" : "Browse marketplace"}
+            </Link>
+            <Link className="text-link" href="/notifications">
+              Notifications
+            </Link>
+            <a
+              href={history ? path + "?view=history" : path}
+              className="text-link"
+            >
+              Refresh status
+            </a>
+          </div>
+        </header>
         {query.case === "saved" && <p role="status">Issue sent for review.</p>}
         {query.case === "failed" && (
           <p role="alert">
@@ -149,31 +159,39 @@ export async function OrderBoard({
           </Link>
         </nav>
         {!list.length && (
-          <p>{history ? "No past orders yet." : "No active orders."}</p>
+          <div className={s.empty}>
+            <Produce kind="tomato" />
+            <Produce kind="greens" />
+            <Produce kind="lemon" />
+            <h2>{history ? "No past orders yet." : "No active orders."}</h2>
+            <Link className="button" href={vendor ? "/vendor" : "/marketplace"}>
+              {vendor ? "View stock" : "Find produce"}
+            </Link>
+          </div>
         )}
         {list.map((o) => {
           const pickup = o.method === "pickup";
           const issues = cases?.disputes.filter((d) => d.order_id === o.id);
-          const steps: OrderStatus[] = [
+          const steps: (keyof typeof symbols)[] = [
             "pending",
             "accepted",
             pickup ? "ready" : "dispatched",
             "completed",
           ];
           return (
-            <article key={o.id}>
-              <div className={s.row}>
+            <article key={o.id} className={s.ticket}>
+              <div className={s.top}>
                 <p className="eyebrow">
                   #{o.id.slice(0, 8)} ·{" "}
                   {pickup ? "Stall pickup" : "Home delivery"}
                 </p>
-                <strong>{names[o.status]}</strong>
+                <strong data-state={o.status}>{names[o.status]}</strong>
               </div>
               <h2>{o.stall_name}</h2>
               {o.status === "pending" && (
                 <p className={s.hold}>
-                  Confirm by {time.format(Date.parse(o.created_at) + 1800000)}{" "}
-                  IST or the reservation expires.
+                  {vendor ? "Confirm by" : "Awaiting stall confirmation until"}{" "}
+                  {time.format(Date.parse(o.created_at) + 1800000)} IST.
                 </p>
               )}
               {o.status === "expired" && (
@@ -182,38 +200,69 @@ export async function OrderBoard({
                   was released.
                 </p>
               )}
-              <p>{time.format(new Date(o.slot))} IST</p>
-              <p>{pickup ? o.market + ", " + o.city : o.address}</p>
-              {vendor && !history && (
-                <a className="text-link" href={"tel:+91" + o.phone}>
-                  {o.phone}
-                </a>
-              )}
               {!history && (
-                <ol>
+                <ol aria-label="Order progress">
                   {steps.map((step, i) => (
                     <li
                       key={step}
                       aria-current={step === o.status ? "step" : undefined}
-                      data-done={i <= steps.indexOf(o.status)}
+                      data-done={
+                        i <= steps.findIndex((status) => status === o.status)
+                      }
                     >
+                      <span aria-hidden="true">
+                        <svg
+                          width="20"
+                          height="20"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d={symbols[step]} />
+                        </svg>
+                      </span>
                       {names[step]}
                     </li>
                   ))}
                 </ol>
               )}
-              {o.items.map((line) => (
-                <div className={s.row} key={line.id}>
-                  <span>
-                    {line.name} · {line.quantity} {line.unit} ×{" "}
-                    {formatINR(line.price_paise)}
-                  </span>
-                  <span>{formatINR(line.quantity * line.price_paise)}</span>
+              <div className={s.columns}>
+                <div>
+                  <p className="eyebrow">
+                    {pickup ? "Pickup" : "Delivery"} details
+                  </p>
+                  <time dateTime={o.slot}>
+                    {time.format(new Date(o.slot))} IST
+                  </time>
+                  <p>{pickup ? o.market + ", " + o.city : o.address}</p>
+                  {vendor && !history && (
+                    <a className="text-link" href={"tel:+91" + o.phone}>
+                      {o.phone}
+                    </a>
+                  )}
                 </div>
-              ))}
-              <div className={s.row}>
-                <strong>Order total</strong>
-                <strong>{formatINR(o.total_paise)}</strong>
+                <div className={s.receipt}>
+                  <p className="eyebrow">Order summary</p>
+                  {o.items.map((line) => (
+                    <div className={s.line} key={line.id}>
+                      <span>
+                        {line.name}
+                        <small>
+                          {line.quantity} {line.unit} ×{" "}
+                          {formatINR(line.price_paise)}
+                        </small>
+                      </span>
+                      <span>{formatINR(line.quantity * line.price_paise)}</span>
+                    </div>
+                  ))}
+                  <div className={s.line}>
+                    <strong>Order total</strong>
+                    <strong>{formatINR(o.total_paise)}</strong>
+                  </div>
+                </div>
               </div>
               <div className={s.row}>{controls(o, vendor)}</div>
               {issues?.map((d) => (

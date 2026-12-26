@@ -49,6 +49,7 @@ export default async function AdminPage({
         <h1>Admin dashboard</h1>
         {operations ? (
           <Overview
+            filter={selected}
             metrics={operations.metrics}
             pending={applications.filter((a) => a.status === "pending").length}
           />

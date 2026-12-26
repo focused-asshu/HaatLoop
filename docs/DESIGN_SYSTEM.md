@@ -1,5 +1,11 @@
 # Design system — Phase 2
 
+## Account and order screens
+
+Use green headings, ivory backgrounds and white work surfaces for orders, stock, checkout and reviews. Show the current order step with both a text label and a marigold marker. Use a vertical timeline on narrow screens. Keep handoff details separate from the itemized receipt. Cart illustrations are decorative category cues, not product photographs.
+
+Use brief entrance and interaction animations. Preserve the final layout with reduced motion. Account flow tests check dashboard, stock, checkout and tracking widths at 320, 390, 768 and 1280 pixels.
+
 ## Motion and illustration
 
 Use native CSS animation timelines for the staggered headline, sunrise, awning and produce, scroll reveals and market ticket interactions. Keep the page readable without motion. The hero settles in under five seconds. Reduced motion disables animated transitions.

@@ -22,17 +22,26 @@ export default async function VendorPage({
   return (
     <SiteShell currentPath="/vendor">
       <div className={`container ${styles.workspace}`}>
-        <p className="eyebrow">
-          Vendor / {state.stallName}
-          {state.local && " · Local testing only"}
-        </p>
-        <Link className="text-link" href="/vendor/profile">
-          Manage stall
-        </Link>
-        {" · "}
-        <Link className="text-link" href="/vendor/orders">
-          Stall orders
-        </Link>
+        <div className={styles.toolbar}>
+          <p className="eyebrow">
+            Vendor / {state.stallName}
+            {state.local && " · Local testing only"}
+          </p>
+          <nav aria-label="Stall tools">
+            <Link href="/vendor/profile">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M2 10l2-7h16l2 7a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0ZM4 13v8h16v-8M10 21v-5h4v5" />
+              </svg>
+              Manage stall
+            </Link>
+            <Link href="/vendor/orders">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6m-6 4h6" />
+              </svg>
+              Stall orders
+            </Link>
+          </nav>
+        </div>
         <Inventory
           items={state.items}
           result={typeof result === "string" ? result : undefined}

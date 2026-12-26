@@ -12,6 +12,24 @@ test("buyer account, private application and sign out", async ({
   const email = randomUUID() + "@example.invalid";
   const password = randomUUID();
   const main = page.getByRole("main");
+  async function capture(target: typeof page, name: string) {
+    const original = target.viewportSize()!;
+    for (const width of [320, 390, 768, 1280]) {
+      await target.setViewportSize({ width, height: 850 });
+      expect(
+        await target.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        name + " at " + width,
+      ).toBe(true);
+      if (width === 390 || width === 1280)
+        await target.screenshot({
+          path: info.outputPath(name + "-" + width + ".png"),
+          fullPage: true,
+        });
+    }
+    await target.setViewportSize(original);
+  }
   const button = (name: string) =>
     main.getByRole("button", { name, exact: true });
   const credentials = async () => {
@@ -106,6 +124,7 @@ test("buyer account, private application and sign out", async ({
   await admin.getByText("Review vendor applications").click();
   const entry = admin.getByRole("article").filter({ hasText: stall });
   await expect(entry).toBeVisible();
+  if (approve) await capture(admin, "dashboard");
   await admin.screenshot({
     path: info.outputPath("admin.png"),
     fullPage: true,
@@ -177,6 +196,7 @@ test("buyer account, private application and sign out", async ({
   await expect(item).toBeVisible();
   await page.reload();
   await check("inventory");
+  await capture(page, "stock");
   const shopper = await page
     .context()
     .browser()!
@@ -233,6 +253,7 @@ test("buyer account, private application and sign out", async ({
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
+    if (flow === "delivery") await capture(shopper, "checkout");
     await shopper.getByText("Place order", { exact: true }).click();
     await expect(shopper.locator("main")).toContainText(
       "Awaiting confirmation",
@@ -243,6 +264,7 @@ test("buyer account, private application and sign out", async ({
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
+    if (flow === "delivery") await capture(shopper, "tracking");
     if (flow === "expiry") {
       const fixture = new DatabaseSync(path);
       fixture

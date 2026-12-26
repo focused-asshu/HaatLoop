@@ -18,30 +18,88 @@ function Timestamp({ value }: { value: string }) {
 export function Overview({
   metrics,
   pending,
+  filter,
 }: {
   metrics: Metrics;
   pending: number;
+  filter: string;
 }) {
   const tiles = [
-    ["Awaiting confirmation", metrics.pending],
-    ["In progress", metrics.active],
-    ["Completed", metrics.completed],
-    ["Expired", metrics.expired],
+    [
+      "Awaiting confirmation",
+      metrics.pending,
+      "M12 3a9 9 0 1 0 .01 0M12 7v5l4 2",
+    ],
+    ["In progress", metrics.active, "M3 12h5l3-8 3 16 3-8h4"],
+    ["Completed", metrics.completed, "M12 3a9 9 0 1 0 .01 0M8 12l3 3 5-6"],
+    ["Expired", metrics.expired, "M5 3h14M5 21h14M7 3v4l10 10v4M17 3v4L7 17v4"],
   ] as const;
+  const shown = tiles.reduce((sum, [, n]) => sum + n, 0);
   return (
     <>
-      <h2>Orders</h2>
-      <dl className={styles.metrics}>
-        {tiles.map(([label, count]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{count.toLocaleString("en-IN")}</dd>
-          </div>
-        ))}
-      </dl>
+      <section className={styles.overview} aria-label="Order overview">
+        <div className={styles.bar}>
+          <h2>Orders</h2>
+          <a href={"/admin?status=" + filter} className={styles.refresh}>
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6" />
+            </svg>
+            Refresh
+          </a>
+        </div>
+        <dl className={styles.metrics}>
+          {tiles.map(([label, count, path]) => (
+            <div key={label}>
+              <dt>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d={path} />
+                </svg>
+                {label}
+              </dt>
+              <dd>
+                {count.toLocaleString("en-IN")}
+                <span aria-hidden="true" className={styles.track}>
+                  <span
+                    style={{
+                      width: shown ? (100 * count) / shown + "%" : "0%",
+                    }}
+                  />
+                </span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        {shown > 0 && (
+          <p className={styles.caption}>
+            Bars show the share of orders across these four statuses.
+          </p>
+        )}
+      </section>
       <nav className={styles.jumps} aria-label="Review queues">
-        <a href="#disputes">Open disputes ({metrics.open_disputes})</a>
-        <a href="#applications">Pending stalls ({pending})</a>
+        <a href="#disputes">
+          <span>{metrics.open_disputes}</span> Open disputes
+        </a>
+        <a href="#applications">
+          <span>{pending}</span> Pending stalls
+        </a>
       </nav>
     </>
   );
@@ -133,7 +191,11 @@ export function DisputeQueue({
       <h2 id="disputes" className={styles.sectionTitle}>
         Order disputes
       </h2>
-      {!open.length && <p>No disputes awaiting review.</p>}
+      {!open.length && (
+        <p className={styles.clear}>
+          <span aria-hidden="true">✓</span>No disputes awaiting review.
+        </p>
+      )}
       {open.map((item) => (
         <Case
           key={item.id}
