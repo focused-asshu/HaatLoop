@@ -52,12 +52,33 @@ try {
   }
   await db.exec("set role anon");
   await denied("select * from orders");
+  await denied("select public.get_stall_location()");
+  await denied(`select public.locate_delivery('${user(1)}')`);
   await denied(checkout());
   assert.equal(
     (await rows("select distinct stall_id from marketplace_listings")).length,
     2,
   );
   await as(1);
+  await db.exec("select set_stall_location(20.2,85.8)");
+  await db.exec("set role anon");
+  assert.equal(
+    (
+      await rows(
+        "select latitude from marketplace_listings where latitude=20.2",
+      )
+    ).length,
+    1,
+  );
+  await as(3);
+  await denied("select set_stall_location(10,20)");
+  assert.deepEqual(await rows("select * from get_stall_location()"), []);
+  await as(1);
+  await db.exec("select set_stall_location(null,null)");
+  assert.deepEqual(
+    await rows("select * from marketplace_listings where latitude is not null"),
+    [],
+  );
   await assert.rejects(db.exec(checkout()), { code: "P0001" });
   await as(3, true);
   await denied(checkout());
@@ -139,7 +160,37 @@ try {
       );
       await as(1);
     }
+    const publish = `select report_delivery('${order.id}',20,85,5)`;
+    const read = `select * from locate_delivery('${order.id}')`;
+    if (method === "delivery") {
+      await db.exec(publish);
+      await as(2);
+      await denied(publish);
+      assert.deepEqual(await rows(read), []);
+      await as(3);
+      await denied(publish);
+      assert.equal((await rows(read))[0].latitude, 20);
+      await db.exec(
+        "reset role; update private.delivery_positions set updated_at=now()-interval '61 seconds'",
+      );
+      await as(3);
+      assert.deepEqual(await rows(read), []);
+      await as(1);
+      await db.exec(publish);
+      await db.exec(`select report_delivery('${order.id}',null,null,null)`);
+      await as(3);
+      assert.deepEqual(await rows(read), []);
+      await as(1);
+      await db.exec(publish);
+    } else await denied(publish);
     await db.exec(change(order.id, "completed"));
+    await denied(publish);
+    await db.exec("reset role");
+    assert.deepEqual(
+      await rows("select * from private.delivery_positions"),
+      [],
+    );
+    await as(1);
   }
   assert.deepEqual(await stock(), { quantity: 2, held_quantity: 0 });
   console.log("Order isolation, stock holds, retries and transitions passed");

@@ -11,6 +11,8 @@ import { ClearCart } from "../cart/clear";
 import s from "./board.module.css";
 import { deliveryGuidance, dispatchStages, dispatchStage } from "./delivery";
 import { DeliveryRefresh } from "./delivery-refresh";
+import { Tracking } from "./tracking";
+import { mode } from "@/lib/accounts/session";
 type Query = Record<string, string | string[] | undefined>;
 export type Props = { searchParams: Promise<Query> };
 const names = {
@@ -382,6 +384,11 @@ export async function OrderBoard({
                   </div>
                 </div>
               </div>
+              {mode() === "supabase" &&
+                o.method === "delivery" &&
+                o.status === "dispatched" && (
+                  <Tracking id={o.id} vendor={vendor} />
+                )}
               {o.payment_state === "paid" ? (
                 <strong>Paid online · No payment due</strong>
               ) : o.payment_state === "processing" ? (

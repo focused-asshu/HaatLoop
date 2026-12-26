@@ -18,6 +18,13 @@ const client = createClient(url.origin, process.env.SUPABASE_PUBLISHABLE_KEY, {
   },
 });
 const checks = [
+  ["stall pin editor", client.rpc("get_stall_location")],
+  [
+    "delivery location",
+    client.rpc("locate_delivery", {
+      oid: "00000000-0000-4000-8000-000000000001",
+    }),
+  ],
   ["disputes", client.from("disputes").select("id").limit(0)],
   ["notifications", client.from("order_events").select("id").limit(0)],
   ["orders", client.from("orders").select("id").limit(0)],
@@ -52,7 +59,7 @@ for (const [name, request] of checks) {
 }
 const { error } = await client
   .from("marketplace_listings")
-  .select("id,category,photo,stall_name")
+  .select("id,category,photo,stall_name,latitude,longitude")
   .limit(0);
 if (error) throw new Error("Marketplace read failed: " + error.code);
 console.log("Public marketplace projection available");

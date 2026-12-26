@@ -3,6 +3,8 @@ import Link from "next/link";
 import { SiteShell } from "@/components/layout/site-shell";
 import { inventoryState } from "@/lib/accounts/inventory";
 import { Inventory } from "./inventory";
+import { StallPin } from "./stall-pin";
+import { currentPin } from "./stall-location";
 import styles from "./inventory.module.css";
 
 export const metadata = {
@@ -18,6 +20,7 @@ export default async function VendorPage({
 }) {
   const state = await inventoryState();
   if (!state) notFound();
+  const pin = state.local ? undefined : await currentPin();
   const { result } = await searchParams;
   return (
     <SiteShell currentPath="/vendor">
@@ -48,6 +51,7 @@ export default async function VendorPage({
             </Link>
           </nav>
         </div>
+        {!state.local && <StallPin pin={pin} />}
         <Inventory
           items={state.items}
           result={typeof result === "string" ? result : undefined}

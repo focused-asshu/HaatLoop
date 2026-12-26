@@ -7,6 +7,7 @@ import { useRef, useState } from "react";
 import type { LiveListing } from "@/lib/accounts/listings";
 import { formatINR } from "@/lib/currency";
 import styles from "./live-market.module.css";
+import { distanceLabel, hasPin, kilometres, type Point } from "./nearby";
 
 const categories = {
   all: "All produce",
@@ -43,6 +44,47 @@ export function LiveMarket({ items }: { items: LiveListing[] }) {
   const [method, setMethod] = useState("all");
   const [city, setCity] = useState("");
   const [market, setMarket] = useState("");
+  const [origin, setOrigin] = useState<Point | null>(null);
+  const [radius, setRadius] = useState("");
+  const [locationStatus, setLocationStatus] = useState("");
+  const [pending, setPending] = useState(false);
+  const request = useRef(0);
+  function clearLocation() {
+    request.current++;
+    setPending(false);
+    setOrigin(null);
+    setRadius("");
+    setLocationStatus("");
+  }
+  function locate() {
+    const id = ++request.current;
+    setPending(true);
+    setLocationStatus("Finding your location…");
+    function unavailable() {
+      if (id !== request.current) return;
+      setPending(false);
+      setLocationStatus(
+        "Location unavailable. Check location permissions or choose a city and market below.",
+      );
+    }
+    try {
+      navigator.geolocation.getCurrentPosition(
+        ({ coords }) => {
+          if (id !== request.current) return;
+          if (!hasPin(coords)) return unavailable();
+          setPending(false);
+          setOrigin({ latitude: coords.latitude, longitude: coords.longitude });
+          setLocationStatus(
+            "Nearest stalls first · Straight-line estimates across loaded listings. Stalls without pins appear last and are excluded from radius filters.",
+          );
+        },
+        unavailable,
+        { timeout: 12000, maximumAge: 30000, enableHighAccuracy: true },
+      );
+    } catch {
+      unavailable();
+    }
+  }
   const cities = places(items.map(cityName));
   const local = city
     ? items.filter((item) => placeKey(cityName(item)) === city)
@@ -50,7 +92,7 @@ export function LiveMarket({ items }: { items: LiveListing[] }) {
   const markets = places(local.map((item) => item.market));
   const search = useRef<HTMLInputElement>(null);
   const terms = query.toLowerCase().trim().split(/\s+/);
-  const results = local.filter((item) => {
+  const matches = local.filter((item) => {
     if (market && placeKey(item.market) !== market) return false;
     if (category !== "all" && item.category !== category) return false;
     if (
@@ -70,7 +112,15 @@ export function LiveMarket({ items }: { items: LiveListing[] }) {
       .toLowerCase();
     return terms.every((term) => text.includes(term));
   });
+  const results = matches
+    .map((item) => ({
+      item,
+      distance: origin && hasPin(item) ? kilometres(origin, item) : Infinity,
+    }))
+    .filter(({ distance }) => !radius || distance <= Number(radius));
+  if (origin) results.sort((a, b) => a.distance - b.distance);
   function reset() {
+    clearLocation();
     setQuery("");
     setCategory("all");
     setMethod("all");
@@ -96,6 +146,41 @@ export function LiveMarket({ items }: { items: LiveListing[] }) {
             </Link>
             <span>One stall per order · Pay at handoff</span>
           </div>
+          {items.some(hasPin) && (
+            <div className={styles.nearby}>
+              <button
+                type="button"
+                className="text-link"
+                onClick={origin || pending ? clearLocation : locate}
+              >
+                {origin
+                  ? "Clear location"
+                  : pending
+                    ? "Cancel location request"
+                    : "Use my location"}
+              </button>
+              {origin && (
+                <label>
+                  Distance
+                  <select
+                    value={radius}
+                    onChange={(event) => setRadius(event.target.value)}
+                  >
+                    <option value="">Any distance</option>
+                    {[1, 3, 5, 10, 25].map((km) => (
+                      <option key={km} value={km}>
+                        Within {km} km
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              <p aria-live="polite">
+                {locationStatus ||
+                  "Sort nearby stalls using a one-time location check. Your position stays on this device."}
+              </p>
+            </div>
+          )}
           <div className="search-sort">
             <label>
               Stall city
@@ -174,7 +259,7 @@ export function LiveMarket({ items }: { items: LiveListing[] }) {
         </div>
         {results.length ? (
           <div className={`listing-grid ${styles.grid}`}>
-            {results.map((item) => (
+            {results.map(({ item, distance }) => (
               <article key={item.id} className="listing-ticket">
                 {item.photo && (
                   <div className="listing-art">
@@ -194,6 +279,16 @@ export function LiveMarket({ items }: { items: LiveListing[] }) {
                     {item.stall_name}
                     <br />
                     {item.market}, {item.city}, {item.state}
+                    {origin && (
+                      <>
+                        <br />
+                        <strong>
+                          {Number.isFinite(distance)
+                            ? distanceLabel(distance)
+                            : "Distance unavailable"}
+                        </strong>
+                      </>
+                    )}
                   </p>
                   <div className="listing-price">
                     <strong>
@@ -225,7 +320,7 @@ export function LiveMarket({ items }: { items: LiveListing[] }) {
                     {item.description && <p>{item.description}</p>}
                     <a
                       className={styles.mapLink}
-                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([item.market, item.city, item.state, "India"].join(", "))}`}
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(hasPin(item) ? [item.latitude, item.longitude].join(",") : [item.market, item.city, item.state, "India"].join(", "))}`}
                       target="_blank"
                       rel="noopener noreferrer"
                     >

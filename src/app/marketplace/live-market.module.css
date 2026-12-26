@@ -1,3 +1,32 @@
+.nearby {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  background: var(--background);
+  border-radius: 1rem;
+  padding: 0.75rem 1rem;
+}
+.nearby p {
+  flex: 1 1 16rem;
+  font-size: 0.9rem;
+  margin: 0;
+}
+.nearby label {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.nearby button,
+.nearby select {
+  min-height: 44px;
+}
+.nearby select {
+  padding: 0.5rem;
+  border: 1px solid var(--primary);
+  border-radius: 0.5rem;
+}
 .grid {
   margin-top: 1.5rem;
   overflow-wrap: anywhere;

@@ -4,6 +4,8 @@ import { connection } from "next/server";
 import { mode } from "./session";
 
 export type LiveListing = {
+  latitude?: number | null;
+  longitude?: number | null;
   stall_id: string;
   id: string;
   name: string;
@@ -31,7 +33,7 @@ export async function liveListings(): Promise<LiveListing[] | null> {
       const { data, error } = await accountClient()
         .from("marketplace_listings")
         .select(
-          "id,name,unit,quantity,price_paise,category,photo,stall_id,stall_name,market,city,state,description,hours,pickup,delivery",
+          "id,name,unit,quantity,price_paise,category,photo,stall_id,stall_name,market,city,state,description,hours,pickup,delivery,latitude,longitude",
         );
       return error ? null : (data as LiveListing[]);
     }

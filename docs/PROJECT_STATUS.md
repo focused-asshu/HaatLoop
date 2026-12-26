@@ -4,6 +4,12 @@ Signed-in buyers can request pickup or home delivery for published stock from on
 
 Phase 3 adds city and market filters for loaded live listings, map searches, delivery queues and one-minute status updates. Approved vendors can review completed order values and top products for 7, 30 or 90 days across up to 500 recent orders. [Razorpay setup](PAYMENTS.md) requires merchant configuration and testing before activation.
 
+### GPS on hosted accounts
+
+Approved vendors can preview, publish and remove a public stall pin under Vendor → Public stall pin. Changing the market address clears the pin. When a loaded live listing has a pin, Use my location sorts the current feed of up to 30 listings by straight-line distance. Buyers can restrict the radius or clear their position. Their search coordinates stay on the device.
+
+For a dispatched delivery, the signed-in vendor can share from the device travelling with that order. Keep the order tab visible. The buyer checks for the latest position about every 15 seconds. Opening Google Maps sends that point to Google and displays a snapshot. Hiding the vendor tab stops sharing. Only the latest position is stored, access expires after 60 seconds and a scheduled job deletes stale rows every minute. Stopping successfully or completing the order removes the row immediately. No background tracking or separate courier accounts are provided.
+
 Unconfirmed orders expire after 30 minutes. In-app notifications, cancellation before readiness or dispatch, and dispute reporting are available. Reviewers can monitor order totals by status, decide disputes and review applications at /admin. Approved vendors can open /vendor from their account to manage private stock. Approved vendors can manage stall details and opt individual products into the marketplace. Prices, photos and stock appear for active items at open stalls. Custom SMTP and password recovery are deferred.
 
 [Accounts and vendor onboarding](ACCOUNTS.md) support local and hosted accounts. Applicants can choose pickup, home delivery or both. All six migrations are applied to HaatLoop Supabase. A rolled-back hosted test verified stock creation, version updates and isolation from another account. A separate transaction confirmed anonymous listing visibility and removal when a stall closes.
