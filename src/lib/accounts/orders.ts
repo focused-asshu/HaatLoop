@@ -79,7 +79,7 @@ export async function orderList(vendor: boolean): Promise<Order[]> {
 export async function changeOrder(form: FormData) {
   const id = String(form.get("id")),
     next = String(form.get("next"));
-  const vendor = next !== "cancelled";
+  const vendor = next !== "cancelled" || form.get("vendor") === "yes";
   const path = vendor ? "/vendor/orders" : "/orders";
   let ok = false;
   try {

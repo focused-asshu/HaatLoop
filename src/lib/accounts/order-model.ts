@@ -7,6 +7,7 @@ export type OrderInput = {
   request_id: string;
 };
 export type OrderStatus =
+  | "expired"
   | "pending"
   | "accepted"
   | "ready"

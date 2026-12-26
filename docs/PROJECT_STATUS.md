@@ -2,9 +2,9 @@
 
 Signed-in buyers can request pickup or home delivery for published stock from one stall. The vendor confirms the requested time and updates the order through handoff. Payment happens in person. See [order operations](ACCOUNTS.md#orders).
 
-Reviewers can filter applications and confirm decisions at /admin. Approved vendors can open /vendor from their account to manage private stock. Approved vendors can manage stall details and opt individual products into the marketplace. Prices, photos and stock appear for active items at open stalls. Custom SMTP and password recovery are deferred.
+Unconfirmed orders expire after 30 minutes. In-app notifications, cancellation before readiness or dispatch, and dispute reporting are available. Reviewers can monitor order totals by status, decide disputes and review applications at /admin. Approved vendors can open /vendor from their account to manage private stock. Approved vendors can manage stall details and opt individual products into the marketplace. Prices, photos and stock appear for active items at open stalls. Custom SMTP and password recovery are deferred.
 
-[Accounts and vendor onboarding](ACCOUNTS.md) support local and hosted accounts. Applicants can choose pickup, home delivery or both. All five migrations are applied to HaatLoop Supabase. A rolled-back hosted test verified stock creation, version updates and isolation from another account. A separate transaction confirmed anonymous listing visibility and removal when a stall closes.
+[Accounts and vendor onboarding](ACCOUNTS.md) support local and hosted accounts. Applicants can choose pickup, home delivery or both. All six migrations are applied to HaatLoop Supabase. A rolled-back hosted test verified stock creation, version updates and isolation from another account. A separate transaction confirmed anonymous listing visibility and removal when a stall closes.
 
 ## Pickup and home delivery preview
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notifications } from "@/lib/accounts/operations";
 import { signOut } from "@/lib/accounts/actions";
 import { accountState } from "@/lib/accounts/server";
 import { recoveryEnabled } from "@/lib/accounts/recovery-config";
@@ -17,6 +18,10 @@ export default async function AccountPage({
   searchParams: Promise<{ mode?: string | string[] }>;
 }) {
   const { user, application, mode, reviewer } = await accountState();
+  const unread = user
+    ? (await notifications().catch(() => null))?.filter((e) => !e.read_at)
+        .length
+    : 0;
   if (mode === "disabled")
     return (
       <AccountShell
@@ -44,6 +49,9 @@ export default async function AccountPage({
       >
         <p className="eyebrow">Signed in as</p>
         <p className={styles.email}>{user.email}</p>
+        <Link href="/notifications" className="text-link">
+          Notifications{unread ? " (" + unread + " unread)" : ""}
+        </Link>
         <div className={styles.links}>
           <Link href="/orders" className="text-link">
             My orders

@@ -19,6 +19,8 @@ async function access() {
   if (mode() === "local") {
     const { database } = await import("./local");
     const { localInventory } = await import("./local-inventory");
+    const { expireOrders } = await import("./local-operations");
+    expireOrders(database());
     return {
       stallName,
       local: true as const,

@@ -2,12 +2,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteShell } from "@/components/layout/site-shell";
 import { reviewState } from "@/lib/accounts/review";
+import { reviewOperations } from "@/lib/accounts/operations";
+import { DisputeQueue, Overview } from "./operations";
 import { applicationStatus } from "@/app/account/account-shell";
 import { ReviewButtons } from "./review-buttons";
 import styles from "./admin.module.css";
 
 export const metadata = {
-  title: "Vendor applications",
+  title: "Admin dashboard",
   robots: { index: false, follow: false },
   alternates: { canonical: "/admin" },
 };
@@ -24,6 +26,7 @@ export default async function AdminPage({
 }: {
   searchParams: Promise<{
     status?: string | string[];
+    case?: string | string[];
     result?: string | string[];
   }>;
 }) {
@@ -31,7 +34,8 @@ export default async function AdminPage({
   if (!state) notFound();
 
   const { applications, local } = state;
-  const { status, result } = await searchParams;
+  const { status, result, case: outcome } = await searchParams;
+  const operations = await reviewOperations();
   const selected = filters.find((key) => status === key) ?? "pending";
   const visible = applications.filter(
     (item) => selected === "all" || item.status === selected,
@@ -40,9 +44,34 @@ export default async function AdminPage({
     <SiteShell currentPath="/admin">
       <div className={`container ${styles.workspace}`}>
         <p className="eyebrow">
-          Admin / Vendor review{local && " · Local testing only"}
+          Admin / Marketplace{local && " · Local testing only"}
         </p>
-        <h1>Vendor applications</h1>
+        <h1>Admin dashboard</h1>
+        {operations ? (
+          <Overview
+            metrics={operations.metrics}
+            pending={applications.filter((a) => a.status === "pending").length}
+          />
+        ) : (
+          <p className={styles.notice} role="alert">
+            Order counts and disputes are unavailable. Refresh to try again.
+          </p>
+        )}
+        {outcome === "saved" && (
+          <p className={styles.notice} role="status">
+            Dispute decision saved.
+          </p>
+        )}
+        {outcome === "failed" && (
+          <p className={styles.notice} role="alert">
+            We couldn’t close the dispute. Check the current case status and
+            make sure the reviewer is independent of this order.
+          </p>
+        )}
+        {operations && <DisputeQueue {...operations} />}
+        <h2 className={styles.sectionTitle} id="applications">
+          Vendor applications
+        </h2>
         <p>
           Check stall details before deciding. Approval does not open a stall
           for orders.
@@ -62,7 +91,11 @@ export default async function AdminPage({
           {filters.map((key) => (
             <Link
               key={key}
-              href={key === "pending" ? "/admin" : `/admin?status=${key}`}
+              href={
+                key === "pending"
+                  ? "/admin#applications"
+                  : `/admin?status=${key}#applications`
+              }
               aria-current={key === selected ? "page" : undefined}
               prefetch={false}
             >
@@ -81,11 +114,11 @@ export default async function AdminPage({
         </nav>
         {!visible.length && (
           <div className={styles.empty}>
-            <h2>
+            <h3>
               {selected === "pending"
                 ? "No applications awaiting review."
                 : "No applications here yet."}
-            </h2>
+            </h3>
             {selected !== "all" && (
               <Link className="text-link" href="/admin?status=all">
                 View all applications
@@ -112,7 +145,7 @@ export default async function AdminPage({
                     {submitted.format(date)} IST
                   </time>
                 </p>
-                <h2>{item.stallName}</h2>
+                <h3>{item.stallName}</h3>
                 <p>
                   {item.market} · {item.city}, {item.state} {item.pincode}
                 </p>

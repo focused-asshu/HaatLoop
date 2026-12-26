@@ -133,7 +133,7 @@ test("buyer account, private application and sign out", async ({
   expect(review("revoke", staff).status).toBe(0);
   await admin.reload();
   await expect(admin.locator("main")).not.toContainText(stall);
-  await admin.close();
+  if (!approve) await admin.close();
   expect(review(approve ? "reject" : "approve", String(owner)).status).toBe(1);
   await page.goto("/account");
   await expect(main).toContainText(approve ? "Approved" : "Declined");
@@ -207,8 +207,14 @@ test("buyer account, private application and sign out", async ({
   await shopper.locator("[name=password]").fill(randomUUID());
   await shopper.getByRole("button", { name: "Create account" }).click();
   await expect(shopper.locator("main")).toContainText(customer);
-  for (const flow of ["pickup", "delivery", "cancel"]) {
-    const method = flow === "cancel" ? "pickup" : flow;
+  for (const flow of [
+    "pickup",
+    "delivery",
+    "cancel",
+    "acceptedCancel",
+    "expiry",
+  ]) {
+    const method = flow === "delivery" ? "delivery" : "pickup";
     await shopper.goto("/marketplace");
     await card.getByText("Add to cart").click();
     await expect(card).toContainText("Added to cart");
@@ -237,7 +243,25 @@ test("buyer account, private application and sign out", async ({
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    if (flow === "cancel") {
+    if (flow === "expiry") {
+      const fixture = new DatabaseSync(path);
+      fixture
+        .prepare(
+          "update orders set created_at=? where owner_id=? and status='pending'",
+        )
+        .run(new Date(Date.now() - 1900000).toISOString(), String(owner));
+      fixture.close();
+      await shopper.goto("/orders?view=history");
+      await expect(shopper.locator("main")).toContainText("Expired");
+      continue;
+    }
+    if (flow === "acceptedCancel") {
+      await page.goto("/vendor/orders");
+      await button("Accept order").click();
+      await expect(button("Mark ready for pickup")).toBeVisible();
+      await shopper.reload();
+    }
+    if (flow === "cancel" || flow === "acceptedCancel") {
       await shopper
         .locator("summary")
         .filter({ hasText: "Cancel request" })
@@ -272,6 +296,32 @@ test("buyer account, private application and sign out", async ({
       "Completed",
     );
   }
+  const reason = "Pickup quantity did not match the receipt";
+  const issue = shopper
+    .getByRole("article")
+    .filter({ hasText: "Completed" })
+    .first();
+  await issue.getByText("Report an issue").click();
+  await issue.locator("[name=reason]").fill(reason);
+  await issue.getByText("Submit issue").click();
+  await expect(shopper.locator("main")).toContainText("Issue sent for review");
+  expect(review("grant", staff).status).toBe(0);
+  await admin.goto("/admin");
+  const ticket = admin.getByRole("article").filter({ hasText: reason });
+  await ticket.locator("[name=decision]").selectOption("resolved");
+  await ticket
+    .locator("[name=note]")
+    .fill("The stall confirmed the replacement.");
+  await ticket.getByText("Save decision").click();
+  await expect(admin.locator("main")).toContainText("Dispute decision saved");
+  await admin.close();
+  await shopper.reload();
+  await expect(shopper.locator("main")).toContainText(
+    "confirmed the replacement",
+  );
+  await shopper.goto("/notifications");
+  await shopper.getByText("Mark all as read").click();
+  await expect(shopper.locator("main")).toContainText("0 unread");
   await shopper.goto("/marketplace");
   await expect(card).toContainText("10 kg");
   await page.goto("/vendor");

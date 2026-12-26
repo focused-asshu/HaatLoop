@@ -7,10 +7,110 @@
   color: var(--primary);
   margin-block: 0.75rem 1rem;
 }
-.workspace h2 {
+.workspace h2,
+.workspace h3 {
   color: var(--primary);
   font-size: clamp(1.7rem, 3vw, 2.25rem);
   margin-bottom: 0.65rem;
+}
+.workspace h3 {
+  font-size: clamp(1.35rem, 2vw, 1.8rem);
+}
+.sectionTitle {
+  scroll-margin-top: 7rem;
+  margin-top: 2.5rem;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--primary);
+  color: var(--surface);
+}
+.metrics div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(1rem, 2.4vw, 2rem);
+  border: 1px solid color-mix(in srgb, var(--surface) 20%, transparent);
+}
+.metrics dt,
+.decision p {
+  font-size: 0.9rem;
+}
+.metrics dd {
+  margin-top: 0.4rem;
+  font-weight: 600;
+  font-size: clamp(2rem, 3vw, 3rem);
+  line-height: 1.2;
+}
+.metrics div:first-child dd {
+  color: var(--secondary);
+}
+.jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2rem;
+  background: var(--elevated);
+  padding: 0.4rem 1rem;
+}
+.jumps a,
+.history summary {
+  display: flex;
+  align-items: center;
+  color: var(--primary);
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  font-weight: 600;
+}
+.history summary {
+  cursor: pointer;
+  width: fit-content;
+  margin-block: 0.5rem;
+}
+.history summary::before {
+  content: "+";
+  margin-right: 0.5rem;
+}
+.history[open] summary::before {
+  content: "−";
+}
+.case {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  border-top: 3px solid var(--primary);
+  background: var(--surface);
+  padding: clamp(1.25rem, 3vw, 2rem);
+  margin: 1rem 0;
+}
+.reason {
+  white-space: pre-wrap;
+}
+.decision,
+.decision label {
+  display: grid;
+  gap: 0.8rem;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.decision label {
+  gap: 0.3rem;
+  font-weight: 600;
+}
+.decision select,
+.decision textarea {
+  border: 1px solid var(--border);
+  padding: 0.6rem;
+  background: var(--background);
+  font: inherit;
+  font-weight: 400;
+  width: 100%;
+  min-height: 48px;
+  resize: vertical;
+}
+.decision button {
+  justify-self: start;
 }
 .notice {
   margin-top: 1.25rem;
@@ -125,6 +225,12 @@
   }
 }
 @media (max-width: 42rem) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .case {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .entry {
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;

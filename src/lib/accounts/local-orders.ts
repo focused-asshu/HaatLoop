@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
-import { ensureInventory } from "./local-inventory";
+import { expireOrders } from "./local-operations";
 import type { Order, OrderInput } from "./order-model";
 
 function atomic<T>(db: DatabaseSync, run: () => T) {
@@ -16,35 +16,10 @@ function atomic<T>(db: DatabaseSync, run: () => T) {
 }
 
 export function localOrders(db: DatabaseSync, userId: string) {
-  ensureInventory(db);
-  // Preserve snapshots after fulfilment. Pending reservations need their original
-  // inventory rows and enough room to return every held unit on cancellation.
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS orders (
-      id TEXT PRIMARY KEY, request_id TEXT NOT NULL,
-      buyer_id TEXT NOT NULL REFERENCES users(id),
-      owner_id TEXT NOT NULL REFERENCES applications(owner),
-      stall_name TEXT NOT NULL, market TEXT NOT NULL, city TEXT NOT NULL,
-      items TEXT NOT NULL CHECK(json_valid(items)), total_paise INTEGER NOT NULL CHECK(total_paise>0),
-      method TEXT NOT NULL CHECK(method IN ('pickup','delivery')),
-      slot TEXT NOT NULL, phone TEXT NOT NULL, address TEXT NOT NULL,
-      status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN
-        ('pending','cancelled','accepted','rejected','ready','dispatched','completed')),
-      created_at TEXT NOT NULL, UNIQUE(buyer_id,request_id), CHECK(owner_id<>buyer_id)
-    ) STRICT;
-    CREATE INDEX IF NOT EXISTS orders_by_stall ON orders(owner_id,created_at);
-    CREATE INDEX IF NOT EXISTS orders_by_buyer ON orders(buyer_id,created_at);
-    CREATE TRIGGER IF NOT EXISTS protect_held_stock BEFORE DELETE ON vendor_inventory
-    WHEN EXISTS(SELECT 1 FROM orders o,json_each(o.items) i WHERE o.owner_id=OLD.owner
-      AND o.status='pending' AND json_extract(i.value,'$.id')=OLD.id)
-    BEGIN SELECT RAISE(ABORT,'Pending stock'); END;
-    CREATE TRIGGER IF NOT EXISTS preserve_stock_capacity BEFORE UPDATE OF quantity ON vendor_inventory
-    WHEN NEW.quantity + (SELECT total(json_extract(i.value,'$.quantity')) FROM orders o,json_each(o.items) i
-      WHERE o.owner_id=OLD.owner AND o.status='pending' AND json_extract(i.value,'$.id')=OLD.id)>9999
-    BEGIN SELECT RAISE(ABORT,'Pending stock'); END;
-  `);
+  expireOrders(db);
   return {
     place(input: OrderInput): string {
+      expireOrders(db);
       return atomic(db, () => {
         const previous = db
           .prepare("SELECT id FROM orders WHERE buyer_id=? AND request_id=?")
@@ -120,37 +95,25 @@ export function localOrders(db: DatabaseSync, userId: string) {
       });
     },
     change(id: string, next: string): void {
+      expireOrders(db);
       atomic(db, () => {
         const updated = db
           .prepare(
             `UPDATE orders SET status=? WHERE id=? AND (
-          (buyer_id=? AND status='pending' AND ?='cancelled') OR
+          (buyer_id=? AND status IN ('pending','accepted') AND ?='cancelled') OR
           (owner_id=(SELECT owner FROM applications WHERE owner=? AND status='approved') AND (
             (status='pending' AND ? IN ('accepted','rejected')) OR
-            (status='accepted' AND ?=CASE method WHEN 'pickup' THEN 'ready' ELSE 'dispatched' END) OR
+            (status='accepted' AND ? IN ('cancelled', CASE method WHEN 'pickup' THEN 'ready' ELSE 'dispatched' END)) OR
             (status IN ('ready','dispatched') AND ?='completed')
           ))
-        ) RETURNING items,owner_id`,
+        ) AND (status!='pending' OR julianday(created_at)>julianday('now','-30 minutes')) RETURNING id`,
           )
           .get(next, id, userId, next, userId, next, next, next);
         if (!updated) throw new Error("Order change unavailable");
-        if (next === "rejected" || next === "cancelled") {
-          const restore = db.prepare(
-            "UPDATE vendor_inventory SET quantity=quantity+?,version=version+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND owner=?",
-          );
-          for (const item of JSON.parse(
-            String(updated.items),
-          ) as Order["items"]) {
-            if (
-              restore.run(item.quantity, item.id, String(updated.owner_id))
-                .changes !== 1
-            )
-              throw new Error("Stock unavailable");
-          }
-        }
       });
     },
     list(vendor: boolean): Order[] {
+      expireOrders(db);
       const filter = vendor
         ? "owner_id=(SELECT owner FROM applications WHERE owner=? AND status='approved')"
         : "buyer_id=?";

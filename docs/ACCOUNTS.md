@@ -25,7 +25,7 @@ Sign up a separate local staff account, then run `npm run vendors:review -- gran
 
 ## Hosted staging setup
 
-The HaatLoop project already has all five migrations. Skip SQL installation on that project. The following setup applies to a fresh environment. Supabase flags the authenticated reviewer functions because they run with elevated privileges. Keep their explicit membership checks and restricted grants. Private tables intentionally have no client policies.
+The HaatLoop project already has all six migrations. Skip SQL installation on that project. The following setup applies to a fresh environment. Supabase flags the authenticated reviewer functions because they run with elevated privileges. Keep their explicit membership checks and restricted grants. Private tables intentionally have no client policies.
 
 1. In an isolated Supabase project apply all SQL files in [migrations](../supabase/migrations) once in filename order. Enable email and password authentication and email confirmation, disable anonymous sign-ins and set the Site URL to the HTTPS staging account page. After confirmation, sign in again.
 2. Configure server environment variables from .env.example. Use `HAATLOOP_AUTH=supabase`, an HTTPS `SUPABASE_URL` and the project's `SUPABASE_PUBLISHABLE_KEY` beginning with sb_publishable_. No service key is needed. Restart the app. Local records are separate.
@@ -63,4 +63,10 @@ Apply the vendor inventory migration after vendor review. The server and databas
 
 The cart stores item details and a request ID in this browser. Only signed-in buyers can submit. A cart accepts up to 30 products from one stall. The server checks prices and stock, then reserves quantities atomically. Duplicate submissions with the same buyer and request ID return the original order.
 
-At /cart select a requested time in India between one hour and seven days ahead. Enter a mobile number and, for delivery, an address. These details are shared with the stall. Vendors review the time and delivery location manually at /vendor/orders. Customers refresh /orders for updates. Pending requests hold stock until a buyer cancels or the vendor responds. There is no automatic timeout. Declining or cancelling restores stock. Accepting commits it. Mark pickup ready or delivery dispatched, then complete after handoff and payment. No online payment, delivery dispatch integration or GPS tracking is provided.
+At /cart select a requested time in India between one hour and seven days ahead. Enter a mobile number and, for delivery, an address. These details are shared with the stall. Vendors review the time and delivery location manually at /vendor/orders. Customers refresh /orders for updates. Pending orders expire after 30 minutes. The buyer can cancel a pending request and the vendor can decline it. After confirmation, either party can cancel until pickup is ready or delivery is dispatched. Cancellation, expiry and rejection release stock exactly once. Mark pickup ready or delivery dispatched, then complete after handoff and payment. No online payment, delivery dispatch integration or GPS tracking is provided.
+
+## Operations
+
+For a fresh hosted setup, run supabase/schedule-expiry.sql as the database owner after all migrations. The named cron job runs every minute and releases up to 200 overdue holds per run. Check cron.job_run_details for failures. Expired requests cannot be accepted while a sweep is pending. Local SQLite checks on access.
+
+Open /notifications for in-app updates and mark them read. Refresh for new messages. There are no automatic email or push alerts. In My orders or Stall orders, open an active or past order to report an issue. Each participant can file once per order. Reports and reviewer responses are visible to both sides. Never include payment credentials. An independent reviewer can resolve or dismiss the issue at /admin with a written explanation. This records a decision without changing fulfilment or moving money.

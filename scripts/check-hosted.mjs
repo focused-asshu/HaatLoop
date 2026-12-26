@@ -18,6 +18,8 @@ const client = createClient(url.origin, process.env.SUPABASE_PUBLISHABLE_KEY, {
   },
 });
 const checks = [
+  ["disputes", client.from("disputes").select("id").limit(0)],
+  ["notifications", client.from("order_events").select("id").limit(0)],
   ["orders", client.from("orders").select("id").limit(0)],
   [
     "private stall profiles",

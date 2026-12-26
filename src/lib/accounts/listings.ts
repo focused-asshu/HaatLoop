@@ -47,6 +47,8 @@ export async function liveListings(): Promise<LiveListing[] | null> {
       return [];
     const { ensureInventory } = await import("./local-inventory");
     ensureInventory(db);
+    const { expireOrders } = await import("./local-operations");
+    expireOrders(db);
     const rows = db
       .prepare(
         `select i.id,i.owner as stall_id,i.name,i.unit,i.quantity,i.pricePaise as price_paise,i.category,i.photo,

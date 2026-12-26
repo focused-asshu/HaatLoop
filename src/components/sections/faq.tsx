@@ -13,7 +13,7 @@ export const faqs = [
   ],
   [
     "How would pickup work?",
-    "Request a time and check My orders for confirmation. You can cancel while the request is pending. Collect once the stall marks it ready.",
+    "Request a time and check My orders for confirmation. Unconfirmed requests expire after 30 minutes. You can cancel until pickup is ready or delivery is dispatched.",
   ],
   [
     "How would payment work?",

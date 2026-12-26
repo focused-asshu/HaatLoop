@@ -3,12 +3,15 @@ import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "vitest";
 import { localOrders } from "@/lib/accounts/local-orders";
+import { localOperations, expireOrders } from "@/lib/accounts/local-operations";
 import type { OrderInput } from "@/lib/accounts/order-model";
 
 function setup() {
   const db = new DatabaseSync(":memory:");
   db.exec(`CREATE TABLE users(id TEXT PRIMARY KEY);
  INSERT INTO users VALUES ('buyer'),('stall'),('other');
+ CREATE TABLE reviewers(user_id TEXT PRIMARY KEY);
+ INSERT INTO reviewers VALUES('other'),('buyer');
  CREATE TABLE applications(owner TEXT PRIMARY KEY,status TEXT,stallName TEXT,market TEXT,city TEXT);
  INSERT INTO applications VALUES ('stall','approved','Greens','Centre','Pune'),('other','approved','Fresh','Hill','Pune');
  CREATE TABLE vendor_profiles(owner_id TEXT PRIMARY KEY,is_open INTEGER,pickup INTEGER,delivery INTEGER);
@@ -107,11 +110,11 @@ test.each(["pickup", "delivery"] as const)(
       });
       expect(() => vendor.change(id, "completed")).toThrow();
       vendor.change(id, "accepted");
-      expect(() => buyer.change(id, "cancelled")).toThrow();
       expect(() =>
         vendor.change(id, method === "pickup" ? "dispatched" : "ready"),
       ).toThrow();
       vendor.change(id, method === "pickup" ? "ready" : "dispatched");
+      expect(() => buyer.change(id, "cancelled")).toThrow();
       vendor.change(id, "completed");
       db.exec("DELETE FROM vendor_inventory");
       expect(buyer.list(false)[0]).toMatchObject({
@@ -123,3 +126,76 @@ test.each(["pickup", "delivery"] as const)(
     }
   },
 );
+
+test("expiration releases held units once and notifies both participants", ({
+  onTestFinished,
+}) => {
+  const { db, buyer, vendor, input, stock } = setup();
+  onTestFinished(() => db.close());
+  const id = buyer.place(input);
+  expect(expireOrders(db)).toBe(0);
+  db.exec("UPDATE orders SET created_at=datetime('now','-31 minutes')");
+  expect(() => vendor.change(id, "accepted")).toThrow();
+  expect(expireOrders(db)).toBe(0);
+  expect(stock()).toEqual({ quantity: 3, version: 3 });
+  expect(buyer.list(false)[0]?.status).toBe("expired");
+  const inbox = localOperations(db, "buyer");
+  expect(inbox.events()).toHaveLength(2);
+  inbox.read();
+  expect(inbox.events()[0]?.read_at).toBeTruthy();
+  expect(localOperations(db, "stall").events()[0]?.read_at).toBeNull();
+  expect(localOperations(db, "other").events()).toHaveLength(0);
+});
+test.each(["buyer", "stall"])(
+  "accepted orders can be cancelled by %s until handoff starts",
+  (actor) => {
+    const { db, buyer, vendor, input, stock } = setup();
+    try {
+      const id = buyer.place(input);
+      vendor.change(id, "accepted");
+      expect(() =>
+        db.exec("DELETE FROM vendor_inventory WHERE id='a'"),
+      ).toThrow();
+      expect(() =>
+        db.exec("UPDATE vendor_inventory SET unit='piece' WHERE id='a'"),
+      ).toThrow();
+      expect(() =>
+        db.exec("UPDATE vendor_inventory SET quantity=9999 WHERE id='a'"),
+      ).toThrow();
+      (actor === "buyer" ? buyer : vendor).change(id, "cancelled");
+      expect(stock()?.quantity).toBe(3);
+      expect(() => buyer.change(id, "cancelled")).toThrow();
+    } finally {
+      db.close();
+    }
+  },
+);
+test("disputes require participation and an independent reviewer", ({
+  onTestFinished,
+}) => {
+  const { db, buyer, input } = setup();
+  onTestFinished(() => db.close());
+  const id = buyer.place(input);
+  const customer = localOperations(db, "buyer"),
+    seller = localOperations(db, "stall"),
+    review = localOperations(db, "other");
+  const message = "Please check this order";
+  expect(() => review.open(id, message)).toThrow();
+  expect(() => customer.open(id, "short")).toThrow();
+  customer.open(id, message);
+  expect(() => customer.open(id, message)).toThrow();
+  expect(review.disputes(false)).toHaveLength(0);
+  expect(seller.disputes(true)).toHaveLength(0);
+  const dispute = review.disputes(true)[0]!;
+  expect(() => customer.resolve(dispute.id, "resolved", message)).toThrow();
+  expect(() => seller.metrics()).toThrow();
+  expect(review.metrics()).toMatchObject({
+    open_disputes: 1,
+    pending: 1,
+    active: 0,
+  });
+  review.resolve(dispute.id, "resolved", message);
+  expect(() => review.resolve(dispute.id, "dismissed", message)).toThrow();
+  expect(seller.disputes(false)[0]?.status).toBe("resolved");
+  expect(customer.events()[0]?.message).toContain("resolved");
+});

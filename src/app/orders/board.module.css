@@ -78,3 +78,44 @@
 .row details p {
   margin: 0.8rem 0;
 }
+.hold {
+  padding: 0.65rem 1rem;
+  background: var(--elevated);
+  margin: 1rem 0;
+}
+.issue {
+  border-top: 1px dashed var(--border);
+  padding-top: 1rem;
+  margin-top: 1rem;
+}
+.issue summary {
+  cursor: pointer;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--primary);
+}
+.issue textarea {
+  display: block;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  margin: 0.5rem 0;
+}
+.issue button {
+  margin-top: 1rem;
+}
+.board .event {
+  border-top: 0;
+  border-left: 5px solid var(--border);
+  margin: 0.7rem 0;
+  padding: 1rem 1.25rem;
+}
+.board .event[data-unread="true"] {
+  border-color: var(--secondary);
+}
+.event time {
+  font-size: 0.9rem;
+  color: var(--muted);
+}

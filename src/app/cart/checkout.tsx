@@ -243,7 +243,7 @@ export function Checkout({
             </label>
             <p>
               Choose a time between one hour and seven days from now. The stall
-              will review your request.
+              has 30 minutes to confirm before the reservation expires.
             </p>
             <label>
               Mobile number
