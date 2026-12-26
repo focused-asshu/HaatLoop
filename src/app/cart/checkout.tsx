@@ -237,6 +237,8 @@ export function Checkout({
         </div>
         {!ready || !stall ? (
           <p>Resolve the changes in your cart before placing an order.</p>
+        ) : !stall.pickup && !stall.delivery ? (
+          <p role="alert">This stall has paused pickup and delivery.</p>
         ) : !signedIn ? (
           <>
             <p>Sign in to request a time. Your cart stays on this device.</p>
@@ -286,6 +288,7 @@ export function Checkout({
                 </svg>
                 <select
                   name="method"
+                  aria-describedby="handoff-details"
                   value={deliver ? "delivery" : "pickup"}
                   onChange={(e) => setDelivery(e.target.value === "delivery")}
                 >
@@ -298,10 +301,18 @@ export function Checkout({
                 </select>
               </span>
             </label>
+            <p id="handoff-details" aria-live="polite">
+              {deliver
+                ? "The stall needs to confirm it can deliver to your address at the requested time."
+                : `Wait for confirmation before heading to ${stall.stall_name} at ${stall.market}, ${stall.city}.`}
+              {!stall.delivery && " This stall offers pickup only."}
+              {!stall.pickup && " This stall offers delivery only."}
+            </p>
             <label>
               Requested {deliver ? "delivery" : "pickup"} time (IST)
               <input
                 name="time"
+                aria-describedby="time-details"
                 type="datetime-local"
                 required
                 min={ist(now + 3660000)}
@@ -310,7 +321,7 @@ export function Checkout({
                 onChange={(e) => setTime(e.target.value)}
               />
             </label>
-            <p>
+            <p id="time-details">
               Choose a time between one hour and seven days from now. The stall
               has 30 minutes to confirm before the reservation expires.
             </p>
@@ -348,9 +359,33 @@ export function Checkout({
               The stall will receive your number{deliver ? " and address" : ""}{" "}
               to fulfil this order.
             </p>
-            <div className={styles.payment} aria-live="polite">
-              <span>Pay {deliver ? "on delivery" : "at pickup"}</span>
-              <strong>{formatINR(total)}</strong>
+            <div className={styles.summary} aria-live="polite">
+              {Number.isFinite(slot) && (
+                <p>
+                  Requested {deliver ? "delivery" : "pickup"} ·{" "}
+                  {new Date(slot).toLocaleString("en-IN", {
+                    timeZone: "Asia/Kolkata",
+                    day: "numeric",
+                    month: "short",
+                    hour: "numeric",
+                    minute: "2-digit",
+                    hour12: true,
+                  })}{" "}
+                  IST
+                </p>
+              )}
+              <div className={styles.row}>
+                <span>Produce subtotal</span>
+                <span>{formatINR(total)}</span>
+              </div>
+              <div className={styles.row}>
+                <span>HaatLoop {deliver ? "delivery" : "pickup"} fee</span>
+                <span>{formatINR(0)}</span>
+              </div>
+              <div className={styles.payment}>
+                <span>Pay {deliver ? "on delivery" : "at pickup"}</span>
+                <strong>{formatINR(total)}</strong>
+              </div>
             </div>
             {result.error && (
               <p role="alert">

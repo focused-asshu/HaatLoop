@@ -165,6 +165,12 @@
 .payment strong {
   font-size: 1.38rem;
 }
+.summary {
+  display: grid;
+  gap: 0.6rem;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.94rem;
+}
 .payment {
   background: var(--background);
   padding: 0.85rem 1rem;

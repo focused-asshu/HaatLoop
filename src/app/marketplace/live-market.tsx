@@ -165,6 +165,15 @@ export function LiveMarket({ items }: { items: LiveListing[] }) {
                       <strong>Hours</strong> {item.hours || "Not provided"}
                     </p>
                     {item.description && <p>{item.description}</p>}
+                    {item.pickup && (
+                      <p>
+                        <strong>Pickup at {item.stall_name}</strong>
+                        <br />
+                        {item.market}, {item.city}. Request a time at checkout.
+                        Wait for the stall to mark your order ready before you
+                        travel. Pay at collection.
+                      </p>
+                    )}
                   </details>
                   <button
                     type="button"

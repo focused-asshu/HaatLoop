@@ -40,6 +40,25 @@ const symbols = {
     "M2 6h12v11H8m-4 0H2V6m12 3h4l4 5v3h-2m-4 0h-2 M8 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0m12 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
   completed: "M4 12l5 5L20 6",
 };
+function pickupGuidance(order: Order, vendor: boolean) {
+  const reference = "#" + order.id.slice(0, 8);
+  switch (order.status) {
+    case "pending":
+      return vendor
+        ? "Accept only if you can have the produce ready at the requested time."
+        : "The pickup time is a request. Wait for confirmation before making plans.";
+    case "accepted":
+      return vendor
+        ? `Pack the produce for ${reference} and mark it ready when the buyer can collect it.`
+        : "Your time is confirmed. Refresh this page and wait for the stall to mark your order ready before heading out.";
+    case "ready":
+      return vendor
+        ? `Match the buyer’s order number to ${reference}. Check the items together and collect payment before completing the order.`
+        : `Show order ${reference} at ${order.stall_name}. Check your items and pay the stall directly.`;
+    default:
+      return null;
+  }
+}
 function controls(order: Order, vendor: boolean) {
   const choices: (keyof typeof actions)[] = [];
   if (order.status === "pending") {
@@ -285,6 +304,9 @@ export async function OrderBoard({
                     {time.format(new Date(o.slot))} IST
                   </time>
                   <p>{pickup ? o.market + ", " + o.city : o.address}</p>
+                  {pickup && !history && (
+                    <p className={s.hold}>{pickupGuidance(o, vendor)}</p>
+                  )}
                   {vendor && !history && (
                     <a className="text-link" href={"tel:+91" + o.phone}>
                       {o.phone}
