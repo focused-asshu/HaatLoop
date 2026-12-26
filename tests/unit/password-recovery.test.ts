@@ -41,6 +41,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.restoreAllMocks();
   vi.resetAllMocks();
 });
 
@@ -66,6 +67,19 @@ test("a reset request does not reveal whether the address exists", async () => {
   expect(auth.resetPasswordForEmail).toHaveBeenCalledTimes(2);
 });
 
+test("throttling, SMTP failure and timeouts do not reveal account existence or log personal details", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const sent = await requestRecovery(initial, form());
+  auth.resetPasswordForEmail
+    .mockResolvedValueOnce({ error: { status: 429 } })
+    .mockResolvedValueOnce({ error: { status: 500, message: email } })
+    .mockRejectedValueOnce(new Error(email));
+  for (let i = 0; i < 3; i++)
+    expect(await requestRecovery(initial, form())).toEqual(sent);
+  expect(warn).toHaveBeenCalledTimes(2);
+  expect(JSON.stringify(warn.mock.calls)).not.toContain(email);
+});
+
 test("a rejected password disposes only of the recovery session", async () => {
   auth.updateUser.mockResolvedValue({ error: { code: "same_password" } });
   const result = await resetPassword(initial, form());
@@ -76,6 +90,7 @@ test("a rejected password disposes only of the recovery session", async () => {
 test.each([
   { email: "invalid-address" },
   { token: "abc123" },
+  { token: "01234567890" },
   { password: "short", confirm: "short" },
   { confirm: "different-password" },
 ])("invalid input %j never consumes a code", async (fields) => {
@@ -87,6 +102,7 @@ test.each([
 test.each([
   { data: null, error: { code: "otp_expired" } },
   { data: { session: null, user: { email } }, error: null },
+  { data: { session: {}, user: { email, is_anonymous: true } }, error: null },
   {
     data: { session: {}, user: { email: "other@example.invalid" } },
     error: null,
@@ -95,6 +111,22 @@ test.each([
   auth.verifyOtp.mockResolvedValue(result);
   await resetPassword(initial, form());
   expect(auth.updateUser).not.toHaveBeenCalled();
+});
+
+test("normalizes pasted codes while preserving leading zeros", async () => {
+  await resetPassword(initial, form({ token: " 0012345678 " }));
+  expect(auth.verifyOtp).toHaveBeenCalledWith({
+    email,
+    token: "0012345678",
+    type: "recovery",
+  });
+});
+
+test("a sign-out failure does not tell users to retry an already changed password", async () => {
+  auth.signOut.mockRejectedValueOnce(new Error("Unavailable"));
+  const result = await resetPassword(initial, form());
+  expect(result.success).toBe(true);
+  expect(result.message).toContain("Password changed");
 });
 
 test("verifies the exact recovery code before changing the password and signing out", async () => {

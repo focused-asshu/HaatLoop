@@ -57,8 +57,10 @@ export function RecoveryForm() {
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 pattern="[0-9]{6,10}"
+                onChange={(event) => {
+                  event.currentTarget.value = event.currentTarget.value.trim();
+                }}
                 required
-                maxLength={10}
               />
             </div>
             <div className={styles.field}>
@@ -74,8 +76,8 @@ export function RecoveryForm() {
                 aria-describedby="length"
               />
               <p className={styles.hint} id="length">
-                Use 10 to 128 characters. Changing your password signs you out
-                on other devices.
+                Use 10 to 128 characters. You may need to sign in again on other
+                devices.
               </p>
             </div>
             <div className={styles.field}>

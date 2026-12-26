@@ -25,6 +25,8 @@ The preview now covers both **reserve and pick up** and **home delivery**. Listi
 
 ## Phase 3 — pilot pickup and delivery
 
+The vendor preparation queue now separates pickup and delivery requests and sorts by requested handoff time. Scheduling remains subject to vendor confirmation.
+
 - **Stall pickup.** Buyers reserve a quantity and see pickup instructions. Vendors confirm collection and record missed pickups. Buyers pay the vendor directly.
 - **Home delivery.** Show eligibility, estimated arrival, fee and total before confirmation. Request an address only for delivery. Track handover, dispatch, receipt and exceptions. Keep in-transit produce out of available stock.
 - **Vendor view.** Separate preparation tasks by method and time while showing the same remaining inventory. Add reporting and support for both methods.

@@ -42,18 +42,20 @@ export async function requestRecovery(
   if (!recoveryEnabled()) return unavailable;
   const email = emailFrom(form);
   if (!email) return invalidEmail;
+  // SMTP failures and timeouts can occur only after finding an account.
+  // Never distinguish them from an unknown address in the public response.
   try {
     const { error } = await recoveryClient().resetPasswordForEmail(email);
-    if (error && (!error.status || error.status >= 500)) return unavailable;
-    // Return the same response for unknown accounts and throttled requests.
-    return {
-      success: true,
-      message:
-        "If this email is registered, look for a reset code in your inbox or spam folder. Allow a few minutes before trying again.",
-    };
+    if (error && (!error.status || error.status >= 500))
+      console.warn("Password recovery delivery failed", error.status);
   } catch {
-    return unavailable;
+    console.warn("Password recovery request failed");
   }
+  return {
+    success: true,
+    message:
+      "If this email is registered, look for a reset code in your inbox or spam folder. Allow a few minutes before trying again.",
+  };
 }
 
 export async function resetPassword(_: State, form: FormData): Promise<State> {
@@ -80,7 +82,7 @@ export async function resetPassword(_: State, form: FormData): Promise<State> {
       token: token.trim(),
       type: "recovery",
     });
-    if (error || !data.session) return invalidCode;
+    if (error || !data?.session) return invalidCode;
     let updated = false;
     let signedOut = false;
     try {

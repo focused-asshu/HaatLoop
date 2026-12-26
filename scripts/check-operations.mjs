@@ -32,7 +32,7 @@ const checkout = (
   `select place_order('${JSON.stringify(lines)}','${method}',now()+interval '${hours} hours','9000000000','${address}','${request}') as id`;
 const change = (id, status) => `select change_order('${id}','${status}')`;
 try {
-  await db.exec(`create role anon; create role authenticated; create schema auth;
+  await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth;
  create table auth.users(id uuid primary key);
  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
  grant usage on schema auth to authenticated;`);

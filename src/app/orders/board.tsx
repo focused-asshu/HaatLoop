@@ -90,7 +90,17 @@ export async function OrderBoard({
       !["completed", "cancelled", "rejected", "expired"].includes(o.status),
   );
   const history = query.view === "history";
-  const list = history ? orders.filter((o) => !open.includes(o)) : open;
+  const method =
+    vendor && (query.method === "delivery" || query.method === "pickup")
+      ? query.method
+      : "all";
+  const list = history
+    ? orders.filter((o) => !open.includes(o))
+    : vendor
+      ? open
+          .filter((o) => method === "all" || o.method === method)
+          .sort((a, b) => Date.parse(a.slot) - Date.parse(b.slot))
+      : open;
   return (
     <SiteShell currentPath={path}>
       <div className={s.board}>
@@ -115,7 +125,13 @@ export async function OrderBoard({
               Notifications
             </Link>
             <a
-              href={history ? path + "?view=history" : path}
+              href={
+                history
+                  ? path + "?view=history"
+                  : method === "all"
+                    ? path
+                    : path + "?method=" + method
+              }
               className="text-link"
             >
               Refresh status
@@ -158,12 +174,43 @@ export async function OrderBoard({
             History ({orders.length - open.length})
           </Link>
         </nav>
+        {vendor && !history && open.length > 0 && (
+          <div className={s.queue}>
+            <p className="eyebrow">
+              Preparation queue · Earliest handoff first
+            </p>
+            <div className={s.row}>
+              {(["all", "pickup", "delivery"] as const).map((key) => (
+                <Link
+                  key={key}
+                  href={key === "all" ? path : path + "?method=" + key}
+                  aria-current={method === key ? "page" : undefined}
+                >
+                  {key === "all"
+                    ? "All orders"
+                    : key === "delivery"
+                      ? "Delivery"
+                      : "Pickup"}{" "}
+                  (
+                  {open.filter((o) => key === "all" || o.method === key).length}
+                  )
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
         {!list.length && (
           <div className={s.empty}>
             <Produce kind="tomato" />
             <Produce kind="greens" />
             <Produce kind="lemon" />
-            <h2>{history ? "No past orders yet." : "No active orders."}</h2>
+            <h2>
+              {history
+                ? "No past orders yet."
+                : method === "all"
+                  ? "No active orders."
+                  : "No " + method + " orders."}
+            </h2>
             <Link className="button" href={vendor ? "/vendor" : "/marketplace"}>
               {vendor ? "View stock" : "Find produce"}
             </Link>

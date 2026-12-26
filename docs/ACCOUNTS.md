@@ -1,5 +1,13 @@
 # Phase 2 accounts and vendor applications
 
+## Email deployment
+
+In Supabase Authentication → Emails → Templates, paste the raw HTML from supabase/templates/confirmation.html into Confirm signup and recovery.html into Reset password. Use each title as its subject. Test a fresh reset message for a numeric code before enabling HAATLOOP_RECOVERY=otp in production. Leave SMTP on its verified sender.
+
+Order notifications use a separate Brevo API key stored only in Supabase Edge Function Secrets as BREVO_API_KEY. Deploy supabase/functions/order-emails/index.ts with gateway JWT verification disabled because it validates a short-lived, single-use scheduler token before any work. Run supabase/schedule-order-emails.sql once after applying the outbox migration. This project's schedule is already installed. Never put the API key into the client, SQL or the repository.
+
+New events for confirmed accounts are eligible for up to one hour. The worker leases ten events per batch and retries up to five times. A successful API response means Brevo accepted the message. Delivery still requires inbox verification. Dispute text, addresses and phone numbers stay out of email. To pause, disable the haatloop-order-emails job in Supabase Cron.
+
 Accounts are disabled by default. An application alone cannot publish stock. Demo items cannot be ordered.
 
 ## Local rehearsal
