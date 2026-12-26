@@ -1,0 +1,58 @@
+.scene {
+  display: block;
+  width: 100%;
+  border-radius: clamp(14px, 2vw, 26px);
+  scroll-margin-top: 20vh;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .play .ride {
+    animation: travel 4.2s cubic-bezier(0.37, 0, 0.35, 1) both;
+  }
+  .play .spin {
+    animation: roll 4.2s cubic-bezier(0.37, 0, 0.35, 1) both;
+  }
+  .play .bob {
+    animation: bump 0.55s ease-in-out 7;
+  }
+  .play .cloud {
+    animation: drift 4.5s ease-out both;
+  }
+  .play .sun {
+    animation: settle 4.5s ease-out both;
+  }
+  .play .light {
+    animation: light 4s ease-in both;
+  }
+}
+@keyframes travel {
+  from {
+    transform: translateX(-290px);
+  }
+}
+@keyframes roll {
+  from {
+    transform: rotate(-830deg);
+  }
+}
+@keyframes bump {
+  50% {
+    transform: translateY(-2px);
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateX(-44px);
+  }
+}
+@keyframes settle {
+  from {
+    transform: translateY(-40px);
+  }
+}
+@keyframes light {
+  0%,
+  80% {
+    fill: #35614d;
+  }
+}

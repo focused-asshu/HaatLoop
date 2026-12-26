@@ -1,10 +1,10 @@
 # Design system — Phase 2
 
-## Motion and film
+## Motion and illustration
 
-Use native CSS animation timelines for the staggered headline, sunrise, awning and produce, scroll reveals and market ticket interactions. Keep the page readable without motion. The hero settles in under five seconds. Reduced motion disables animated transitions. Use the browser’s native video controls and captions. Neither language should download a movie before the visitor presses play.
+Use native CSS animation timelines for the staggered headline, sunrise, awning and produce, scroll reveals and market ticket interactions. Keep the page readable without motion. The hero settles in under five seconds. Reduced motion disables animated transitions.
 
-The homepage uses a still from the existing HaatLoop film project, with English and Hindi editions under `public/film`. Captions are converted from the matching final SRT files. The video illustrates the idea. Prices and product screens in it are examples.
+The neighbourhood scene uses inline vector artwork and plays once on entry. Reduced motion shows the finished scene. No promotional media is loaded.
 
 Each ticket separates the stall pickup window from estimated home delivery and the sample fee. Listing details use a labelled native radio group for the two methods. The selected label uses market green, with a separate keyboard focus outline. The controls stack at narrow widths and reset on close.
 
@@ -14,7 +14,7 @@ The workflow page pairs ordered timelines with a green reservation diagram. The 
 
 ## Direction and construction
 
-Green and ivory carry the page. Marigold marks the hero, selected notices and closing section. Use soft shading for depth in the illustrated stall and produce cards. Reserve photographic imagery for real listings and film content.
+Green and ivory carry the page. Marigold marks the hero, selected notices and closing section. Use soft shading for depth in the illustrated stall and produce cards. Reserve photographic imagery for real listings.
 
 The original mark uses a 48-unit square: a trapezoidal stall canopy with scalloped lobes over an open rectangular counter. The lockup pairs this with a compact Instrument Sans wordmark. Logo supports full/compact and light/dark variants; icon.svg uses the same canopy/counter geometry. It contains no leaf or borrowed icon. The hero and section edge repeat the awning motif. Listing corners are cut with a CSS polygon to suggest tickets, with a dashed pickup-information tear line.
 

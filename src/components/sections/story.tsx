@@ -1,4 +1,4 @@
-import { MarketFilm } from "./market-film";
+import { MarketScene } from "./market-scene";
 export function Story() {
   return (
     <section className="story dark-section scalloped">
@@ -20,7 +20,7 @@ export function Story() {
             research yet.
           </p>
         </div>
-        <MarketFilm />
+        <MarketScene />
         <div
           className="gap-diagram"
           aria-label="The idea: connect late-day vendor stock with nearby buyers through stall pickup or home delivery"

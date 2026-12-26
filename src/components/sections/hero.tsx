@@ -33,8 +33,8 @@ export function Hero() {
       <MarketArt />
       <div className="hero-note">
         <p>Fresh finds. Fairer prices. Less waste.</p>
-        <a href="#film">
-          <span aria-hidden="true">▶</span> Watch the film
+        <a href="#neighbourhood">
+          <span aria-hidden="true">↓</span> See the journey
         </a>
       </div>
     </section>

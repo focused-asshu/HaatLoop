@@ -53,99 +53,7 @@
   font-size: clamp(1rem, 1.4vw, 1.22rem);
   max-width: 40ch;
 }
-.market-film {
-  min-width: 0;
-  scroll-margin-top: 4rem;
-}
-.film-screen {
-  position: relative;
-  aspect-ratio: 16/9;
-  background: #0d2f23;
-  border-radius: 20px;
-  overflow: hidden;
-  box-shadow: 0 16px 50px #052a2133;
-}
-.film-screen video,
-.film-play {
-  width: 100%;
-  height: 100%;
-  position: absolute;
-  inset: 0;
-  display: block;
-}
-.film-play {
-  padding: 0;
-  border: none;
-  display: grid;
-  place-items: center;
-  background: transparent;
-  color: white;
-  isolation: isolate;
-}
-.film-play:focus-visible,
-.film-screen video:focus-visible {
-  outline-offset: -6px;
-}
-.film-play img {
-  object-fit: cover;
-  z-index: -2;
-  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.film-play:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(15deg, #001911c9, transparent 46%);
-  z-index: -1;
-}
-.film-icon {
-  display: grid;
-  place-items: center;
-  width: clamp(52px, 5.5vw, 80px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--secondary);
-  color: #123d2d;
-  box-shadow: 0 0 0 9px #fff4;
-  transition: scale 0.35s;
-}
-.film-play:hover img {
-  transform: scale(1.045);
-}
-.film-play:hover .film-icon {
-  scale: 1.08;
-}
-.film-time {
-  position: absolute;
-  bottom: 7%;
-  left: 5%;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-.film-bar,
-.film-bar div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.35rem;
-}
-.film-bar {
-  padding-top: 0.7rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-.film-bar button {
-  background: none;
-  border: 1px solid #ffffff70;
-  min-height: 44px;
-  min-width: 64px;
-  border-radius: 30px;
-  padding-inline: 0.9rem;
-}
-.film-bar button[aria-pressed="true"] {
-  background: var(--background);
-  color: var(--primary);
-}
+
 .button {
   border-radius: 10px;
 }
@@ -240,10 +148,6 @@
   .story-grid .lead {
     max-width: 58ch;
   }
-  .market-film {
-    width: min(100%, 650px);
-    margin-inline: auto;
-  }
   .hero h1 {
     font-size: 5.05vw;
   }
@@ -280,15 +184,6 @@
   .gap-diagram {
     grid-template-columns: 1fr;
     gap: 1rem;
-  }
-  .film-screen {
-    border-radius: 14px;
-  }
-  .film-time {
-    font-size: 0.75rem;
-  }
-  .film-bar button {
-    padding-inline: 0.7rem;
   }
   .journey-panel ol {
     gap: 0.7rem;
@@ -341,14 +236,6 @@
 @keyframes tick {
   from {
     rotate: -150deg;
-  }
-}
-@keyframes iris {
-  from {
-    clip-path: inset(7% 9% round 40px);
-  }
-  to {
-    clip-path: inset(0 round 20px);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -405,11 +292,6 @@
       animation: tick linear both;
       animation-timeline: view();
       animation-range: entry 0% cover 45%;
-    }
-    .film-screen:not(:focus-within) {
-      animation: iris linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 80%;
     }
   }
 }
