@@ -12,7 +12,7 @@ export function FinalCTA() {
         </h2>
         <div className="actions">
           <Link prefetch={false} className="button" href="/marketplace">
-            Explore the preview <span aria-hidden="true">→</span>
+            Browse the market <span aria-hidden="true">→</span>
           </Link>
           <Link prefetch={false} className="text-link" href="/how-it-works">
             See how it works <span aria-hidden="true">→</span>

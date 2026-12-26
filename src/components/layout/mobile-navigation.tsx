@@ -47,7 +47,7 @@ export function MobileNavigation({
         onClick={() => setOpen(!open)}
       >
         {open ? "Close" : "Menu"}
-        <span aria-hidden="true">{open ? "×" : "+"}</span>
+        <span aria-hidden="true">+</span>
       </button>
       <nav
         id="mobile-nav"

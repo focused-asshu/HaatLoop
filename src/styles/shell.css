@@ -1,5 +1,6 @@
 .site-header {
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid color-mix(in srgb, var(--primary) 24%, transparent);
+  background: var(--background);
   position: relative;
   z-index: 20;
 }
@@ -8,7 +9,27 @@
   align-items: center;
   justify-content: space-between;
   min-height: 94px;
-  gap: 1.5rem;
+  gap: clamp(0.5rem, 1.5vw, 1.5rem);
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.35rem, 1vw, 0.9rem);
+}
+.header-cart {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--primary);
+  background: var(--elevated);
+}
+.header-cart:is(:hover, [aria-current="page"]) {
+  background: var(--secondary);
+}
+.header-actions .header-cta {
+  border-radius: 999px;
 }
 .brand {
   display: inline-flex;
@@ -42,10 +63,28 @@
   display: inline-flex;
   align-items: center;
 }
-.desktop-nav a:hover,
-.site-footer nav a:hover {
-  text-decoration: underline;
-  text-underline-offset: 6px;
+.site-header .desktop-nav a,
+.site-footer .footer-top nav a {
+  position: relative;
+  text-decoration: none;
+  justify-self: start;
+}
+.desktop-nav a::after,
+.footer-top nav a::after {
+  position: absolute;
+  content: "";
+  bottom: 5px;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  border-radius: 4px;
+  background: var(--secondary);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.desktop-nav a:is(:hover, :focus-visible, [aria-current="page"])::after,
+.footer-top nav a:is(:hover, :focus-visible, [aria-current="page"])::after {
+  transform: scaleX(1);
 }
 .mobile-navigation {
   display: none;
@@ -65,4 +104,127 @@ body:has(#faq:target) nav a[href="#faq"] {
   text-decoration: underline;
   text-underline-offset: 6px;
   text-decoration-thickness: 2px;
+}
+.site-footer .footer-top nav {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 0.35rem clamp(1rem, 4vw, 4rem);
+}
+.site-footer .footer-bottom {
+  border-color: color-mix(in srgb, var(--background) 32%, transparent);
+}
+.site-footer::before {
+  content: "";
+  display: block;
+  height: 8px;
+  margin-top: -3rem;
+  margin-bottom: calc(3rem - 8px);
+  background: radial-gradient(
+      circle at top,
+      var(--secondary) 7px,
+      transparent 7.8px
+    )
+    center top / 26px 8px repeat-x;
+}
+@media (min-width: 900px) and (max-width: 1000px) {
+  .site-header .brand {
+    font-size: 1.55rem;
+  }
+  .site-header .header-cta {
+    padding-inline: 0.85rem;
+  }
+}
+@media (max-width: 899px) {
+  .site-footer .footer-top nav {
+    grid-template-columns: 1fr 1fr;
+  }
+  .header-actions .menu-trigger {
+    border-radius: 99px;
+    font-weight: 600;
+    color: var(--primary);
+    gap: 0.55rem;
+  }
+  .menu-trigger[aria-expanded="true"] {
+    background: var(--secondary);
+  }
+  .menu-trigger[aria-expanded="true"] span {
+    transform: rotate(45deg);
+  }
+  .site-header .mobile-panel {
+    max-height: calc(100dvh - 76px);
+    overflow: auto;
+    padding-block: 0.65rem 1.25rem;
+    border-top: 1px solid var(--elevated);
+    box-shadow: 0 20px 32px rgb(22 75 53 / 14%);
+  }
+  .site-header .mobile-panel a[aria-current="page"] {
+    color: var(--primary);
+    font-weight: 700;
+    text-decoration-color: var(--secondary);
+    text-decoration-thickness: 3px;
+  }
+}
+@media (max-width: 380px) {
+  .site-header .brand {
+    font-size: 1.3rem;
+    gap: 0.25rem;
+  }
+  .site-header .brand svg {
+    width: 30px;
+  }
+  .header-actions .menu-trigger {
+    padding-inline: 0.6rem;
+    gap: 0.3rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .desktop-nav a::after,
+  .footer-top nav a::after,
+  .header-cta span,
+  .header-cart svg,
+  .menu-trigger span {
+    transition: transform 280ms cubic-bezier(0.2, 0.85, 0.3, 1);
+  }
+  .header-cart,
+  .header-actions .menu-trigger {
+    transition: background-color 0.2s;
+  }
+  .header-cart:hover svg {
+    transform: rotate(-10deg) translateY(-1px);
+  }
+  .header-cta:hover span {
+    transform: translateX(0.25rem);
+  }
+  .mobile-panel:not([hidden]) {
+    animation: menu-unfold 0.28s cubic-bezier(0.2, 0.85, 0.3, 1);
+  }
+  .mobile-panel a {
+    animation: menu-enter 0.32s cubic-bezier(0.2, 0.85, 0.3, 1) backwards;
+  }
+  .mobile-panel a:nth-child(2) {
+    animation-delay: 30ms;
+  }
+  .mobile-panel a:nth-child(3) {
+    animation-delay: 60ms;
+  }
+  .mobile-panel a:nth-child(4) {
+    animation-delay: 90ms;
+  }
+  .mobile-panel a:nth-child(5) {
+    animation-delay: 120ms;
+  }
+}
+@keyframes menu-unfold {
+  from {
+    clip-path: inset(0 0 85%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes menu-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-0.45rem);
+  }
 }

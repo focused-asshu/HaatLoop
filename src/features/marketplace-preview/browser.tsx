@@ -140,7 +140,7 @@ export function PreviewBrowser({
           <div className="listing-grid">
             {listings.map((item) => (
               <article className="listing-ticket" key={item.id}>
-                <div className="listing-art">
+                <div className="listing-art" data-produce={item.category}>
                   <span className="demo-badge">Demo</span>
                   <Produce kind={item.illustration} />
                   <span className="demo-distance">

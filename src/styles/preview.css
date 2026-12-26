@@ -16,10 +16,14 @@
   margin-bottom: 1rem;
 }
 .preview-controls {
-  border-block: 1px solid var(--border);
-  padding-block: 1.5rem;
+  border: 1px solid rgb(22 75 53 / 23%);
+  background: var(--background);
+  padding: clamp(0.85rem, 2vw, 1.65rem);
+  border-radius: 1rem;
+  box-shadow: 0 4px 0 rgb(22 75 53 / 5%);
 }
 .filter-chips {
+  min-width: 0;
   border: 0;
   padding: 0;
   margin: 0 0 1.5rem;
@@ -28,6 +32,7 @@
   flex-wrap: wrap;
 }
 .filter-chips button {
+  border-radius: 2rem;
   background: transparent;
   border: 1px solid var(--border);
   padding: 0.6rem 1rem;
@@ -40,12 +45,21 @@
   border-color: var(--primary);
 }
 .filter-chips button:hover {
-  box-shadow: inset 0 -3px var(--primary);
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+.filter-chips button[aria-pressed="true"] {
+  box-shadow: 0 3px 0 var(--secondary);
 }
 .search-sort {
   display: grid;
   grid-template-columns: 1fr 270px;
   gap: 1.5rem;
+}
+.search-sort label,
+.search-control,
+.search-field {
+  min-width: 0;
 }
 .search-sort label {
   display: grid;
@@ -62,7 +76,18 @@
   padding: 0.7rem 0.85rem;
   background: var(--input);
   color: var(--foreground);
-  border-radius: 0;
+  border-radius: 0.625rem;
+  font-size: 1rem;
+}
+.preview-controls .search-field {
+  border-radius: 0.625rem;
+}
+.preview-controls .clear-search {
+  border-radius: 0 0.625rem 0.625rem 0;
+}
+.preview-controls .search-field:focus-within,
+.preview-controls select:focus-visible {
+  box-shadow: 0 0 0 5px rgb(246 186 73 / 40%);
 }
 input::placeholder {
   color: var(--muted);
@@ -78,19 +103,18 @@ input::placeholder {
   gap: 1.25rem;
 }
 .listing-ticket {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgb(22 75 53 / 18%);
+  border-radius: 1.15rem 1.15rem 0.55rem 0.55rem;
+  box-shadow:
+    0 4px 0 rgb(22 75 53 / 6%),
+    0 12px 22px -16px rgb(22 75 53 / 20%);
   background: var(--surface);
-  clip-path: polygon(
-    10px 0,
-    calc(100% - 10px) 0,
-    100% 10px,
-    100% calc(100% - 10px),
-    calc(100% - 10px) 100%,
-    10px 100%,
-    0 calc(100% - 10px),
-    0 10px
-  );
 }
 .listing-art {
+  overflow: hidden;
+  border-radius: 0.75rem;
   position: relative;
   height: 180px;
   background: var(--background);
@@ -99,12 +123,30 @@ input::placeholder {
   justify-content: center;
   align-items: center;
 }
+.listing-art[data-produce] {
+  --wash: var(--coral);
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      rgb(255 255 255 / 65%) 0 66px,
+      transparent 67px
+    ),
+    color-mix(in srgb, var(--wash) 16%, var(--background));
+}
+.listing-art[data-produce="Leafy greens"] {
+  --wash: var(--primary);
+}
+.listing-art[data-produce="Fruit"] {
+  --wash: var(--secondary);
+}
 .listing-art .produce {
   width: 135px;
   height: 130px;
   margin-top: 8px;
 }
 .demo-badge {
+  z-index: 1;
+  border-radius: 2rem;
   position: absolute;
   top: 9px;
   left: 9px;
@@ -123,6 +165,9 @@ input::placeholder {
   color: var(--muted);
 }
 .listing-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
   padding: 1rem;
 }
 .listing-vendor {
@@ -149,9 +194,10 @@ input::placeholder {
   color: var(--muted);
 }
 .listing-price {
+  padding-top: 0.75rem;
   display: flex;
   flex-direction: column;
-  margin-top: 0.75rem;
+  margin-top: auto;
 }
 .listing-price strong {
   color: var(--primary);
@@ -171,9 +217,12 @@ input::placeholder {
   margin: 1rem 0 0;
   border-top: 1px dashed var(--border);
   padding-top: 0.75rem;
-  font-size: 0.7rem;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
 }
 .listing-ticket dl div {
+  padding-block: 0.15rem;
+  flex-wrap: wrap;
   display: flex;
   justify-content: space-between;
   gap: 0.5rem;
@@ -192,4 +241,90 @@ input::placeholder {
 }
 .empty-state p {
   margin-block: 1rem;
+}
+.listing-body :is(.button, .detail-trigger) {
+  border-radius: 0.5rem;
+}
+.listing-body .button {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+.listing-body .detail-trigger:hover {
+  color: var(--background);
+  background: var(--primary);
+}
+.listing-dialog[open] {
+  border-radius: 1.15rem;
+  box-shadow: 0 20px 70px rgb(0 0 0 / 25%);
+}
+@media (max-width: 639px) {
+  .preview-section .filter-chips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .preview-section .filter-chips button {
+    padding-inline: 0.35rem;
+  }
+  .preview-section .filter-chips button:last-child:nth-child(odd) {
+    grid-column: 1/-1;
+  }
+  .preview-controls input,
+  .preview-controls select {
+    padding-inline: 0.5rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .listing-ticket,
+  .filter-chips button,
+  .detail-trigger,
+  .detail-trigger span {
+    transition:
+      transform 220ms ease,
+      box-shadow 220ms ease,
+      background-color 180ms ease,
+      color 180ms ease;
+  }
+  .listing-art :is(.produce, img) {
+    transition: transform 450ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  .filter-chips button:active {
+    transform: scale(0.96);
+  }
+  .listing-dialog[open] {
+    animation: ticket-open 0.28s cubic-bezier(0.15, 0.85, 0.35, 1);
+  }
+  .listing-dialog[open]::backdrop {
+    animation: ticket-shade 0.2s ease-out;
+  }
+  .listing-body [role="status"] {
+    animation: ticket-open 0.2s ease-out;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .listing-ticket:hover {
+      transform: translateY(-5px);
+      box-shadow:
+        0 4px 0 var(--secondary),
+        0 17px 24px -16px rgb(22 75 53 / 31%);
+    }
+    .listing-ticket:hover .produce {
+      transform: translateY(-4px) rotate(-6deg) scale(1.04);
+    }
+    .listing-ticket:hover img {
+      transform: scale(1.05);
+    }
+    .detail-trigger:hover span {
+      transform: translateX(4px);
+    }
+  }
+}
+@keyframes ticket-open {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+}
+@keyframes ticket-shade {
+  from {
+    opacity: 0;
+  }
 }

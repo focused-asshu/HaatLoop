@@ -5,11 +5,11 @@ const journeys = {
   buyer: [
     {
       title: "Find a local offer.",
-      text: "Check the condition, asking price and available pickup or delivery times.",
+      text: "Compare prices, stall locations and available quantities.",
     },
     {
       title: "Reserve your quantity.",
-      text: "Choose how much you need. The vendor would set that amount aside.",
+      text: "Choose a quantity and request a time. The stall has 30 minutes to confirm.",
     },
     {
       title: "Choose how to get it.",
@@ -19,11 +19,11 @@ const journeys = {
   vendor: [
     {
       title: "List suitable produce.",
-      text: "Describe its condition, set your price and specify pickup and delivery options.",
+      text: "Add a photo, set a price and choose pickup or delivery options.",
     },
     {
       title: "Receive a local reservation.",
-      text: "The proposed service would show the quantity held for a nearby buyer.",
+      text: "Review the requested time and confirm the order within 30 minutes.",
     },
     {
       title: "Prepare the order.",
@@ -50,7 +50,7 @@ export function Journeys() {
           </h2>
         </div>
         <div className="journey-intro">
-          <p>A proposed journey, not a service you can use yet.</p>
+          <p>See how an order works from either side of the stall.</p>
           <div className="tabs" role="tablist" aria-label="Choose a journey">
             {(["buyer", "vendor"] as const).map((role, index) => (
               <button

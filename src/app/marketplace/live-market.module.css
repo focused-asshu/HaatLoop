@@ -14,6 +14,10 @@
   font-weight: 600;
   padding-block: 0.75rem;
   min-height: 44px;
+  text-underline-offset: 0.25rem;
+}
+.grid summary:hover {
+  text-decoration: underline;
 }
 .grid details p {
   margin-bottom: 0.5rem;
@@ -22,4 +26,23 @@
 .notice {
   margin-top: 0.75rem;
   font-size: 0.9rem;
+  padding: 0.7rem 0.9rem;
+  background: var(--background);
+  border-left: 3px solid var(--secondary);
+}
+.notice a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .grid details[open] p {
+    animation: reveal-info 0.25s ease-out;
+  }
+}
+@keyframes reveal-info {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }

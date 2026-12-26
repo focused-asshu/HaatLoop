@@ -9,7 +9,6 @@ export function Hero() {
           <span>
             <span className="status-dot" /> Built for local markets in India
           </span>
-          <span>· Early concept</span>
         </p>
         <h1 id="hero-heading">
           <span className="hero-line">Good food</span>{" "}
@@ -27,12 +26,17 @@ export function Hero() {
             See how it works <span aria-hidden="true">→</span>
           </Link>
           <Link prefetch={false} className="text-link" href="/marketplace">
-            Explore the preview <span aria-hidden="true">→</span>
+            Browse the market <span aria-hidden="true">→</span>
           </Link>
         </div>
       </div>
       <MarketArt />
-      <p className="hero-note">Fresh finds. Fairer prices. Less waste.</p>
+      <div className="hero-note">
+        <p>Fresh finds. Fairer prices. Less waste.</p>
+        <a href="#film">
+          <span aria-hidden="true">▶</span> Watch the film
+        </a>
+      </div>
     </section>
   );
 }

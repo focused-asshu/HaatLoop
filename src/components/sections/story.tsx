@@ -1,25 +1,26 @@
+import { MarketFilm } from "./market-film";
 export function Story() {
   return (
     <section className="story dark-section scalloped">
       <div className="story-grid container">
         <div>
-          <p className="eyebrow">01 / The gap we’re exploring</p>
+          <p className="eyebrow">01 / The idea behind HaatLoop</p>
           <h2>
-            Same neighbourhood.
+            Closing time.
             <br />
-            <em>A missed connection?</em>
+            <em>Almost dinner time.</em>
           </h2>
-        </div>
-        <div>
           <p className="lead">
-            A vendor may have good produce left. Someone nearby may want it. The
-            missing piece could be finding each other before closing time.
+            A vendor has a few kilos of tomatoes left. A family nearby is
+            deciding what to cook. What if they could find each other before the
+            stall closes?
           </p>
           <p className="hypothesis">
-            Our hypothesis, not a proven finding. We haven’t conducted customer
+            This is an illustrative story. We haven’t conducted customer
             research yet.
           </p>
         </div>
+        <MarketFilm />
         <div
           className="gap-diagram"
           aria-label="The idea: connect late-day vendor stock with nearby buyers through stall pickup or home delivery"
