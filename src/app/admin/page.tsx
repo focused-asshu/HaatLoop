@@ -6,6 +6,7 @@ import { reviewOperations } from "@/lib/accounts/operations";
 import { DisputeQueue, Overview } from "./operations";
 import { applicationStatus } from "@/app/account/account-shell";
 import { ReviewButtons } from "./review-buttons";
+import { RiderQueue } from "./rider-queue";
 import styles from "./admin.module.css";
 
 export const metadata = {
@@ -27,6 +28,7 @@ export default async function AdminPage({
   searchParams: Promise<{
     status?: string | string[];
     case?: string | string[];
+    rider?: string | string[];
     result?: string | string[];
   }>;
 }) {
@@ -34,7 +36,7 @@ export default async function AdminPage({
   if (!state) notFound();
 
   const { applications, local } = state;
-  const { status, result, case: outcome } = await searchParams;
+  const { status, result, case: outcome, rider } = await searchParams;
   const operations = await reviewOperations();
   const selected = filters.find((key) => status === key) ?? "pending";
   const visible = applications.filter(
@@ -70,6 +72,7 @@ export default async function AdminPage({
           </p>
         )}
         {operations && <DisputeQueue {...operations} />}
+        {!local && <RiderQueue result={rider} />}
         <h2 className={styles.sectionTitle} id="applications">
           Vendor applications
         </h2>

@@ -59,6 +59,11 @@ export default async function AccountPage({
           <Link href="/cart" className="text-link">
             View cart
           </Link>
+          {!local && (
+            <Link href="/rider" className="text-link">
+              Delivery partner
+            </Link>
+          )}
         </div>
         {application?.status === "approved" && (
           <Link href="/vendor" className="button">
@@ -67,7 +72,9 @@ export default async function AccountPage({
         )}
         {reviewer && (
           <Link href="/admin" className="button">
-            Review vendor applications
+            {local
+              ? "Review vendor applications"
+              : "Review vendor and rider applications"}
           </Link>
         )}
         <div className={styles.divider}>

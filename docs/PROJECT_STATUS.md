@@ -8,7 +8,17 @@ Phase 3 adds city and market filters for loaded live listings, map searches, del
 
 Approved vendors can preview, publish and remove a public stall pin under Vendor → Public stall pin. Changing the market address clears the pin. When a loaded live listing has a pin, Use my location sorts the current feed of up to 30 listings by straight-line distance. Buyers can restrict the radius or clear their position. Their search coordinates stay on the device.
 
-For a dispatched delivery, the signed-in vendor can share from the device travelling with that order. Keep the order tab visible. The buyer checks for the latest position about every 15 seconds. Opening Google Maps sends that point to Google and displays a snapshot. Hiding the vendor tab stops sharing. Only the latest position is stored, access expires after 60 seconds and a scheduled job deletes stale rows every minute. Stopping successfully or completing the order removes the row immediately. No background tracking or separate courier accounts are provided.
+For a dispatched delivery, the assigned rider or self-delivering vendor can share from the device travelling with that order. Keep the order tab visible. The buyer checks for the latest position about every 15 seconds. Opening Google Maps sends that point to Google and displays a snapshot. Hiding the tab stops sharing. Only the latest position is stored, access expires after 60 seconds and a scheduled job deletes stale rows every minute. Stopping successfully or completing the order removes the row immediately.
+
+### Delivery partners and device notifications
+
+Use Account → Delivery partner to apply. A different account with reviewer access checks the application under Admin. Approved riders can go online at /rider. Vendors can offer confirmed deliveries to one available rider in the stall city. A rider can have one active offer or job. Vendors can withdraw assignments before dispatch. Rider acceptance reveals the buyer phone and delivery address until cancellation, removal or completion.
+
+The rider enters an estimate of 1–180 minutes at collection and can revise it in transit. The order shows the estimated arrival in Indian Standard Time. The rider confirms handoff and payment. Estimates are manual and GPS sharing is optional.
+
+On a personal device, choose Turn on alerts under /notifications and allow browser notifications. Turn them off before sharing a device. Generic alerts continue after sign-out. The service worker opens the inbox. The database checks for new jobs every minute, retries transient failures up to four total attempts and discards jobs after 15 minutes. Expired subscriptions are removed.
+
+Production uses VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY and PUSH_CRON_SECRET on Vercel. The worker secret must match haatloop_push_worker in Supabase Vault. Keep these values outside source control. Changing the VAPID pair requires users to subscribe again.
 
 Unconfirmed orders expire after 30 minutes. In-app notifications, cancellation before readiness or dispatch, and dispute reporting are available. Reviewers can monitor order totals by status, decide disputes and review applications at /admin. Approved vendors can open /vendor from their account to manage private stock. Approved vendors can manage stall details and opt individual products into the marketplace. Prices, photos and stock appear for active items at open stalls. Custom SMTP and password recovery are deferred.
 

@@ -193,6 +193,78 @@ try {
     await as(1);
   }
   assert.deepEqual(await stock(), { quantity: 2, held_quantity: 0 });
+  await db.exec(
+    `reset role; insert into private.reviewers values('${user(1)}')`,
+  );
+  await as(2);
+  await db.exec("select apply_rider('Test Rider','9000000000','Pune')");
+  await denied("select rider_availability(true)");
+  await denied("select * from review_riders()");
+  await as(1);
+  assert.equal((await rows("select * from review_riders()")).length, 1);
+  await db.exec(`select review_rider('${user(2)}',true)`);
+  await as(2);
+  await db.exec("select rider_availability(true)");
+  await as(3);
+  const job = (
+    await rows(checkout(undefined, "delivery", undefined, 4, "Test Road 10"))
+  )[0].id;
+  await as(1);
+  await db.exec(change(job, "accepted"));
+  assert.equal(
+    (await rows(`select * from available_riders('${job}')`)).length,
+    1,
+  );
+  await db.exec(`select assign_rider('${job}','${user(2)}')`);
+  await denied(change(job, "dispatched"));
+  await as(2);
+  assert.equal((await rows("select * from rider_jobs()"))[0].address, null);
+  assert.deepEqual(await rows(`select * from orders where id='${job}'`), []);
+  const act = (decision, minutes = 15) =>
+    `select rider_action('${job}','${decision}',${minutes})`;
+  await db.exec(act("accept"));
+  const endpoint = "https://fcm.googleapis.com/test";
+  await as(3);
+  await db.exec(
+    `select subscribe_push('${endpoint}','B'||repeat('a',86),repeat('x',22))`,
+  );
+  assert.equal(
+    (await rows(`select has_push('${endpoint}') as ok`))[0].ok,
+    true,
+  );
+  await as(2);
+  assert.equal(
+    (await rows(`select has_push('${endpoint}') as ok`))[0].ok,
+    false,
+  );
+  assert.equal(
+    (await rows("select * from rider_jobs()"))[0].address,
+    "Test Road 10",
+  );
+  await assert.rejects(db.exec(act("dispatch", 0)));
+  await db.exec(act("dispatch"));
+  await db.exec(act("eta", 10));
+  const send = `select report_delivery('${job}',20,85,5)`;
+  await db.exec(send);
+  await as(1);
+  await denied(send);
+  await denied(change(job, "completed"));
+  await as(3);
+  assert.equal(
+    (await rows(`select * from locate_delivery('${job}')`)).length,
+    1,
+  );
+  await as(2);
+  await db.exec(act("complete"));
+  assert.deepEqual(await rows("select * from rider_jobs()"), []);
+  await db.exec("set role anon");
+  await denied("select * from claim_push('wrong')");
+  await db.exec("reset role");
+  assert.equal((await rows("select * from private.push_jobs")).length, 3);
+  await as(3);
+  await db.exec(`select unsubscribe_push('${endpoint}')`);
+  await db.exec("reset role");
+  assert.deepEqual(await rows("select * from private.push_jobs"), []);
   console.log("Order isolation, stock holds, retries and transitions passed");
 } finally {
   await db.close();

@@ -18,6 +18,10 @@ export type OrderStatus =
 export type Order = Omit<OrderInput, "items"> & {
   payment_state?: "offline" | "processing" | "paid";
   payment_link_id?: string | null;
+  rider_id?: string | null;
+  rider_status?: string | null;
+  rider_name?: string | null;
+  eta_at?: string | null;
   id: string;
   buyer_id: string;
   owner_id: string;

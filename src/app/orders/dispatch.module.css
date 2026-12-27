@@ -1,0 +1,82 @@
+.panel,
+.job,
+.jobs {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--primary);
+}
+.panel,
+.job {
+  border-radius: 16px;
+  padding: clamp(0.85rem, 2vw, 1.4rem);
+  background: var(--elevated);
+  margin-block: 1rem;
+}
+.job {
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.job h3 {
+  font-size: clamp(1.45rem, 4vw, 2rem);
+  margin: 0.5rem 0;
+}
+.panel p,
+.job p {
+  margin: 0.45rem 0;
+}
+.job summary,
+.panel summary,
+.job a,
+.link {
+  min-height: 44px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  align-content: center;
+}
+.job a {
+  display: inline-flex;
+  align-items: center;
+}
+.form fieldset {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.8rem;
+  padding: 0;
+  margin: 0.8rem 0;
+  border: 0;
+}
+.form fieldset:disabled {
+  opacity: 0.7;
+}
+.form label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+  min-width: 0;
+  max-width: 100%;
+}
+.form input,
+.form select {
+  font: inherit;
+  width: 100%;
+  min-height: 46px;
+  min-width: 0;
+  padding: 0.5rem 0.7rem;
+  color: var(--primary);
+  background: var(--surface);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.link {
+  background: transparent;
+  color: inherit;
+  border: 0;
+}
+.form button {
+  max-width: 100%;
+  white-space: normal;
+}

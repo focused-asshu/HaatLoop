@@ -12,6 +12,7 @@ import s from "./board.module.css";
 import { deliveryGuidance, dispatchStages, dispatchStage } from "./delivery";
 import { DeliveryRefresh } from "./delivery-refresh";
 import { Tracking } from "./tracking";
+import { Dispatch } from "./dispatch";
 import { mode } from "@/lib/accounts/session";
 type Query = Record<string, string | string[] | undefined>;
 export type Props = { searchParams: Promise<Query> };
@@ -71,10 +72,14 @@ function controls(order: Order, vendor: boolean) {
     if (vendor) choices.push("accepted", "rejected");
     else choices.push("cancelled");
   } else if (order.status === "accepted") {
-    if (vendor)
+    if (vendor && !order.rider_id)
       choices.push(order.method === "pickup" ? "ready" : "dispatched");
     choices.push("cancelled");
-  } else if (vendor && ["ready", "dispatched"].includes(order.status))
+  } else if (
+    vendor &&
+    !order.rider_id &&
+    ["ready", "dispatched"].includes(order.status)
+  )
     choices.push("completed");
   return choices.map((next) => {
     const button = (
@@ -351,7 +356,7 @@ export async function OrderBoard({
                     {time.format(new Date(o.slot))} IST
                   </time>
                   <p>{pickup ? o.market + ", " + o.city : o.address}</p>
-                  {!history && (
+                  {!history && !o.rider_id && (
                     <p className={s.hold}>
                       {pickup
                         ? pickupGuidance(o, vendor)
@@ -385,6 +390,12 @@ export async function OrderBoard({
                 </div>
               </div>
               {mode() === "supabase" &&
+                o.method === "delivery" &&
+                ["accepted", "dispatched"].includes(o.status) && (
+                  <Dispatch order={o} vendor={vendor} />
+                )}
+              {mode() === "supabase" &&
+                (!vendor || !o.rider_id) &&
                 o.method === "delivery" &&
                 o.status === "dispatched" && (
                   <Tracking id={o.id} vendor={vendor} />

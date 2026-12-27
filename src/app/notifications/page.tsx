@@ -3,6 +3,9 @@ import { redirect } from "next/navigation";
 import { SiteShell } from "@/components/layout/site-shell";
 import { notifications, markRead } from "@/lib/accounts/operations";
 import s from "../orders/board.module.css";
+import { PushToggle } from "./push-toggle";
+import { pushKey } from "@/lib/push";
+import { mode } from "@/lib/accounts/session";
 export const metadata = {
   title: "Notifications",
   robots: { index: false, follow: false },
@@ -20,6 +23,7 @@ export default async function Notifications({
   const events = await notifications();
   if (!events) redirect("/account");
   const unread = events.filter((e) => !e.read_at).length;
+  const key = mode() === "supabase" ? pushKey() : undefined;
   return (
     <SiteShell currentPath="/notifications">
       <div className={s.board}>
@@ -36,6 +40,7 @@ export default async function Notifications({
             Refresh
           </a>
         </div>
+        {key && <PushToggle publicKey={key} />}
         {(await searchParams).failed && (
           <p role="alert">Couldn’t mark updates as read. Try again.</p>
         )}
